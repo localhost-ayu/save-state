@@ -1,6 +1,22 @@
-# Save State
+<p align="center">
+  <img src=".github/icon.svg" alt="Save State" width="96" height="96" />
+</p>
 
-**English** · [Português](README.pt-BR.md)
+<h1 align="center">Save State</h1>
+
+<p align="center">
+  <a href="https://github.com/localhost-ayu/save-state/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/localhost-ayu/save-state/ci.yml?branch=main&label=CI" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue" alt="License: PolyForm Noncommercial" /></a>
+  <img src="https://img.shields.io/badge/Next.js-16.4-black?logo=nextdotjs" alt="Next.js 16.4" />
+  <img src="https://img.shields.io/badge/React-19.3-149eca?logo=react&logoColor=white" alt="React 19.3" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white" alt="TypeScript 5" />
+  <img src="https://img.shields.io/badge/Supabase-Postgres-3ecf8e?logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-4-06b6d4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Node-24-5fa04e?logo=nodedotjs&logoColor=white" alt="Node 24" />
+  <a href="https://savestate.grazzioli.dev"><img src="https://img.shields.io/badge/Live-savestate.grazzioli.dev-7fd1ff" alt="Live: savestate.grazzioli.dev" /></a>
+</p>
+
+<p align="center"><strong>English</strong> · <a href="README.pt-BR.md">Português</a></p>
 
 A personal game journal: your library, playthroughs, reviews, screenshots and a public profile that looks the way you want. Made for the phone as much as the desktop.
 
@@ -38,12 +54,16 @@ Tools like Backloggd and MyAnimeList are great for cataloguing, but they look th
   <img src=".github/screenshots/mobile-profile.webp" alt="Public profile on mobile" width="260" />
 </p>
 
-## Polishing for v1
+## Roadmap
 
-What is left before the first public release:
+Live at [savestate.grazzioli.dev](https://savestate.grazzioli.dev). Coming next:
 
-- Production deploy on Vercel with a hosted Supabase project.
-- A visual pass over every theme preset, Paper and Glass especially.
+- A yearly Wrapped with your numbers.
+- Library search and pagination, data export.
+- Import from CSV and Backloggd, Steam and RetroAchievements sync.
+- Reviews and a gallery on the public profile, a blog-style journal.
+- A new landing page, SEO and share images, branded e-mails.
+- End-to-end tests.
 
 ## Stack
 

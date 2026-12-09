@@ -1,6 +1,22 @@
-# Save State
+<p align="center">
+  <img src=".github/icon.svg" alt="Save State" width="96" height="96" />
+</p>
 
-[English](README.md) · **Português**
+<h1 align="center">Save State</h1>
+
+<p align="center">
+  <a href="https://github.com/localhost-ayu/save-state/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/localhost-ayu/save-state/ci.yml?branch=main&label=CI" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue" alt="License: PolyForm Noncommercial" /></a>
+  <img src="https://img.shields.io/badge/Next.js-16.4-black?logo=nextdotjs" alt="Next.js 16.4" />
+  <img src="https://img.shields.io/badge/React-19.3-149eca?logo=react&logoColor=white" alt="React 19.3" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white" alt="TypeScript 5" />
+  <img src="https://img.shields.io/badge/Supabase-Postgres-3ecf8e?logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-4-06b6d4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Node-24-5fa04e?logo=nodedotjs&logoColor=white" alt="Node 24" />
+  <a href="https://savestate.grazzioli.dev"><img src="https://img.shields.io/badge/Live-savestate.grazzioli.dev-7fd1ff" alt="Live: savestate.grazzioli.dev" /></a>
+</p>
+
+<p align="center"><a href="README.md">English</a> · <strong>Português</strong></p>
 
 Um diário pessoal de jogos: sua biblioteca, jornadas, reviews, screenshots e um perfil público com a sua cara. Feito para o celular tanto quanto para o computador.
 
@@ -38,12 +54,16 @@ Backloggd e MyAnimeList são ótimos para catalogar, mas são iguais para todo m
   <img src=".github/screenshots/mobile-profile.webp" alt="Perfil público no celular" width="260" />
 </p>
 
-## Refinos para a v1
+## Próximos passos
 
-O que falta antes da primeira versão pública:
+No ar em [savestate.grazzioli.dev](https://savestate.grazzioli.dev). O que vem por aí:
 
-- Deploy de produção na Vercel com um projeto Supabase hospedado.
-- Revisão visual de todos os temas prontos, Papel e Vidro principalmente.
+- Uma retrospectiva anual (Wrapped) com os seus números.
+- Busca e paginação na biblioteca, exportação de dados.
+- Importação de CSV e do Backloggd, sincronização com Steam e RetroAchievements.
+- Reviews e galeria no perfil público, um caderno no estilo blog.
+- Nova landing page, SEO e imagens de compartilhamento, e-mails com a identidade do app.
+- Testes end-to-end.
 
 ## Stack
 
