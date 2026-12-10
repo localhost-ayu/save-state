@@ -1,4 +1,3 @@
-import { finishedOn } from "@/features/library/finished";
 import { hoursInYear, playthroughYear } from "@/features/playthroughs/lib";
 import { segmentForYear } from "@/features/timeline/lib";
 import { todayIso } from "@/lib/dates";
@@ -101,13 +100,14 @@ export type Wrapped = {
 const TOP_SIZE = 5;
 
 function finishedInYear(entry: WrappedEntryRow, year: string) {
-  const dates = entry.playthroughs
-    .filter((playthrough) => playthrough.outcome === "completed" && playthrough.finished_on?.startsWith(year))
+  const completedOn = entry.playthroughs
+    .filter((playthrough) => playthrough.outcome === "completed" && playthrough.finished_on)
     .map((playthrough) => playthrough.finished_on as string)
     .sort();
-  if (dates.length > 0) return dates[dates.length - 1];
-  if (entry.status !== "completed") return null;
-  const fallback = finishedOn(entry).date;
+  const inYear = completedOn.filter((date) => date.startsWith(year));
+  if (inYear.length > 0) return inYear[inYear.length - 1];
+  if (entry.status !== "completed" || completedOn.length > 0) return null;
+  const fallback = todayIso(new Date(entry.status_changed_at));
   return fallback.startsWith(year) ? fallback : null;
 }
 

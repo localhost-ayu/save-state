@@ -29,7 +29,7 @@ Backloggd e MyAnimeList são ótimos para catalogar, mas são iguais para todo m
 Um resumo do ano que abre de 1º de dezembro a 3 de janeiro (horário de São Paulo). Em janeiro, mostra o ano que acabou.
 
 - **Horas do ano**: horas de toda jornada encerrada no ano (finalizada ou abandonada) mais as jornadas em andamento que começaram nele. Uma jornada que começou no ano anterior e terminou neste conta inteira neste ano. As horas por mês são distribuídas igualmente pelos dias que cada jornada cobre dentro do ano.
-- **Finalizados**: uma jornada concluída que terminou no ano, ou o jogo marcado como Finalizado sem jornadas com data cujo status mudou no ano. Platinas contam quando o jogo também foi finalizado no ano.
+- **Finalizados**: uma jornada concluída que terminou no ano, ou o jogo marcado como Finalizado sem jornada concluída com data, cujo status mudou no ano. Platinas contam quando o jogo também foi finalizado no ano.
 - **Top 5**: nota, depois horas. Você pode escolher e reordenar os seus; escolhas que não existem mais voltam para a ordem padrão.
 - A versão pública só existe para perfis públicos e nunca mostra reviews ou registros do diário privados.
 

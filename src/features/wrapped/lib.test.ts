@@ -178,6 +178,23 @@ describe("aggregateWrapped", () => {
     expect(wrapped.counts.platinums).toBe(1);
   });
 
+  it("falls back to the status change when no completed run is dated, even after a dropped run", () => {
+    const wrapped = aggregate([
+      entry("retried", {
+        status: "completed",
+        status_changed_at: "2026-08-10T12:00:00Z",
+        playthroughs: [run({ started_on: "2025-01-01", finished_on: "2025-03-01", outcome: "dropped" })],
+      }),
+      entry("finished-before", {
+        status: "completed",
+        status_changed_at: "2026-08-10T12:00:00Z",
+        playthroughs: [completed("2025-01-01", "2025-03-01")],
+      }),
+    ]);
+    expect(wrapped.finished.map((game) => game.id)).toEqual(["retried"]);
+    expect(wrapped.finished[0].finishedOn).toBe("2026-08-10");
+  });
+
   it("picks the longest, highest rated and favorite platform and genre", () => {
     const wrapped = aggregate([
       entry("a", {
