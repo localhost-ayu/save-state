@@ -8,6 +8,10 @@ describe("escapeLike", () => {
     expect(escapeLike("100% _real_ c:\\games")).toBe("100\\% \\_real\\_ c:\\\\games");
   });
 
+  it("drops asterisks, which postgrest reads as wildcards", () => {
+    expect(escapeLike("Q*bert*")).toBe("Qbert");
+  });
+
   it("keeps plain terms untouched", () => {
     expect(escapeLike("Zelda: Breath")).toBe("Zelda: Breath");
     expect(escapeLike("")).toBe("");

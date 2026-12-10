@@ -23,7 +23,7 @@ export function afterCursor({ updatedAt, id }: LibraryCursor) {
 }
 
 export function escapeLike(term: string) {
-  return term.replace(/[\\%_]/g, "\\$&");
+  return term.replaceAll("*", "").replace(/[\\%_]/g, "\\$&");
 }
 
 export function countByFilter(rows: Array<{ status: GameStatus; is_platinum: boolean }>) {
