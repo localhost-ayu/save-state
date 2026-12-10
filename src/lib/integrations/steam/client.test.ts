@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getOwnedGames, isSteamAvailable, resolveVanityUrl } from "./client";
 
 function mockSteam(body: unknown, status = 200) {
-  const fetchMock = vi.fn(async (_url: string) => Response.json(body, { status }));
+  const fetchMock = vi.fn<(url: string) => Promise<Response>>(async () => Response.json(body, { status }));
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }
