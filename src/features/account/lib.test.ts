@@ -138,17 +138,21 @@ describe("buildLibraryCsv", () => {
 });
 
 describe("mediaPaths", () => {
-  it("collects unique profile, theme, cover and screenshot paths", () => {
+  it("collects unique own profile, theme, cover and screenshot paths", () => {
     const profile = {
+      id: "u",
       avatar_path: "u/avatars/a.webp",
-      banner_path: null,
+      banner_path: "other/banners/x.webp",
       background_path: "u/backgrounds/b.webp",
       theme: { background: { imagePath: "u/backgrounds/b.webp" } },
     } as unknown as Tables<"profiles">;
     const paths = mediaPaths({
       profile,
       entries: [entry({ custom_cover_path: "u/covers/c.webp" }), entry({ id: "e2" })],
-      screenshots: [{ storage_path: "u/screenshots/s.webp" } as Tables<"screenshots">],
+      screenshots: [
+        { storage_path: "u/screenshots/s.webp" },
+        { storage_path: "uu/screenshots/t.webp" },
+      ] as Tables<"screenshots">[],
     });
     expect(paths).toEqual(["u/avatars/a.webp", "u/backgrounds/b.webp", "u/covers/c.webp", "u/screenshots/s.webp"]);
   });
@@ -172,14 +176,22 @@ describe("buildExportJson", () => {
       wrappedPicks: [],
     } as unknown as ExportRows;
     const media = [{ path: "u/avatars/a.webp", url: "https://signed" }];
-    const json = buildExportJson(rows, media, "2026-12-10T12:00:00Z", "2026-12-17T12:00:00Z");
+    const json = buildExportJson(
+      rows,
+      { email: "nana@example.com" },
+      media,
+      "2026-12-10T12:00:00Z",
+      "2026-12-17T12:00:00Z",
+    );
     expect(json.profile).toEqual({ id: "u", username: "nana" });
+    expect(json.account).toEqual({ email: "nana@example.com" });
     expect(json.theme).toEqual({ accent: "#fff" });
     expect(json.media).toEqual({ expiresAt: "2026-12-17T12:00:00Z", files: media });
     expect(Object.keys(json)).toEqual([
       "format",
       "version",
       "exportedAt",
+      "account",
       "profile",
       "theme",
       "library",

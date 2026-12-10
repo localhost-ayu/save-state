@@ -37,7 +37,7 @@ A yearly recap that opens from December 1st to January 3rd (São Paulo time). In
 
 `GET /api/export?format=json|csv` downloads your own data, built on demand and never stored. Signed-out requests get a 401.
 
-- **JSON**: profile, theme, library, the catalog games you use, playthroughs, reviews, journal, screenshot metadata and Wrapped picks. Images are not embedded: `media.files` lists every Storage path with a signed URL that lasts 7 days (`media.expiresAt`).
+- **JSON**: account email, profile, theme, library, the catalog games you use, playthroughs, reviews, journal, screenshot metadata and Wrapped picks. Images are not embedded: `media.files` lists every Storage path with a signed URL that lasts 7 days (`media.expiresAt`).
 - **CSV**: one row per library entry with title, platform, status, rating, platinum, ownership, total hours and the start and end of the latest playthrough (by finish date, then start date). Dates keep their precision (`2025`, `2025-03`, `2025-03-14`). UTF-8 with BOM so Excel opens accents correctly; text cells starting with `=`, `+`, `-`, `@`, tab or carriage return get a leading `'` so spreadsheets never run them as formulas.
 
 ## Screenshots

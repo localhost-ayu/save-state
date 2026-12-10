@@ -51,15 +51,23 @@ export function mediaPaths(rows: Pick<ExportRows, "profile" | "entries" | "scree
     ...rows.entries.map((entry) => entry.custom_cover_path),
     ...rows.screenshots.map((screenshot) => screenshot.storage_path),
   ];
-  return [...new Set(paths.filter((path): path is string => Boolean(path)))];
+  const own = paths.filter((path): path is string => Boolean(path?.startsWith(`${profile.id}/`)));
+  return [...new Set(own)];
 }
 
-export function buildExportJson(rows: ExportRows, media: SignedMedia[], exportedAt: string, mediaExpiresAt: string) {
+export function buildExportJson(
+  rows: ExportRows,
+  account: { email: string | null },
+  media: SignedMedia[],
+  exportedAt: string,
+  mediaExpiresAt: string,
+) {
   const { theme, ...profile } = rows.profile;
   return {
     format: "save-state-export",
     version: 1,
     exportedAt,
+    account,
     profile,
     theme,
     library: rows.entries,

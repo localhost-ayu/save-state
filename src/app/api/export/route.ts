@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
 
   const now = new Date();
   const expiresAt = new Date(now.getTime() + MEDIA_URL_TTL_SECONDS * 1000).toISOString();
-  const body = buildExportJson(rows, await signExportMedia(rows), now.toISOString(), expiresAt);
+  const body = buildExportJson(rows, { email: user.email }, await signExportMedia(rows), now.toISOString(), expiresAt);
   return new NextResponse(JSON.stringify(body, null, 2), {
     headers: { ...headers, "Content-Type": "application/json; charset=utf-8" },
   });
