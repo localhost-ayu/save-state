@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { GAME_STATUSES, OWNERSHIP_TYPES } from "./constants";
 
-const rating = z
+export const rating = z
   .number()
   .min(0)
   .max(10)

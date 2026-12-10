@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-const precision = z.enum(["day", "month", "year"]);
+export const precision = z.enum(["day", "month", "year"]);
 
-const hours = z.number().min(0).max(99999);
+export const hours = z.number().min(0).max(99999);
 
 export const playthroughSchema = z
   .object({
