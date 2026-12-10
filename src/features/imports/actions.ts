@@ -4,12 +4,23 @@ import { revalidatePath } from "next/cache";
 import { upsertIgdbGames } from "@/features/library/catalog";
 import { fail, ok, validationError, type ActionResult } from "@/lib/action-result";
 import { requireUser } from "@/lib/auth";
-import { getGamesByIds, searchGamesMany } from "@/lib/integrations/igdb/client";
+import { getGamesByIds, getIgdbIdsBySteamAppIds, searchGamesMany, type IgdbGame } from "@/lib/integrations/igdb/client";
+import { getOwnedGames, isSteamAvailable, resolveVanityUrl, type SteamGame } from "@/lib/integrations/steam/client";
 import { createClient } from "@/lib/supabase/server";
 import { decodeCsv, readCsv } from "./csv";
 import { buildPreview, claimEntry, entryKey, playthroughFromRow, type ParsedRow, type PreviewRow } from "./lib";
-import { getLibrarySnapshot } from "./queries";
-import { MAX_CSV_BYTES, confirmImportSchema, type ConfirmImportInput } from "./schemas";
+import { getLibrarySnapshot, getSteamEntries, getSteamId } from "./queries";
+import {
+  MAX_CSV_BYTES,
+  confirmImportSchema,
+  confirmSteamImportSchema,
+  steamProfileSchema,
+  type ConfirmImportInput,
+  type ConfirmSteamImportInput,
+  type ImportRow,
+  type SteamProfileInput,
+} from "./schemas";
+import { STEAM_PLATFORM, buildSteamPreview, parseSteamProfile, planSteamSync, type SteamPreviewRow } from "./steam";
 
 const DELETE_CHUNK = 100;
 
@@ -39,16 +50,21 @@ export async function previewCsvImport(formData: FormData): Promise<ActionResult
   return ok({ rows: buildPreview(parsed, snapshot, results), igdbAvailable: results !== null });
 }
 
-export async function confirmCsvImport(
-  input: ConfirmImportInput,
-): Promise<ActionResult<{ imported: number; skipped: number }>> {
+type ImportResult = { imported: number; skipped: number };
+
+type ImportItem = { row: ImportRow; igdbId: number | null; steamAppId?: number; steamMinutes?: number };
+
+export async function confirmCsvImport(input: ConfirmImportInput): Promise<ActionResult<ImportResult>> {
   const user = await requireUser();
   const parsed = confirmImportSchema.safeParse(input);
   if (!parsed.success) return validationError(parsed.error);
+  return importItems(user.id, parsed.data);
+}
 
+async function importItems(userId: string, input: ImportItem[]): Promise<ActionResult<ImportResult>> {
   const snapshot = await getLibrarySnapshot();
-  const fresh = parsed.data.filter(({ row, igdbId }) => claimEntry(snapshot, row, igdbId));
-  const skipped = parsed.data.length - fresh.length;
+  const fresh = input.filter(({ row, igdbId, steamAppId }) => claimEntry(snapshot, row, igdbId, steamAppId ?? null));
+  const skipped = input.length - fresh.length;
   if (fresh.length === 0) return ok({ imported: 0, skipped });
 
   let igdbGameIds: Map<number, string>;
@@ -70,7 +86,7 @@ export async function confirmCsvImport(
           source: "manual" as const,
           title: row.title,
           platforms: row.platform ? [row.platform] : [],
-          created_by: user.id,
+          created_by: userId,
         })),
       )
       .select("id, title, platforms");
@@ -88,13 +104,15 @@ export async function confirmCsvImport(
   const { data: entries, error: entriesError } = await supabase
     .from("library_entries")
     .upsert(
-      items.map(({ row, gameId }) => ({
+      items.map(({ row, gameId, steamAppId, steamMinutes }) => ({
         game_id: gameId,
         status: row.status,
         platform: row.platform,
         ownership: row.ownership,
         rating: row.rating,
         is_platinum: row.isPlatinum,
+        steam_appid: steamAppId ?? null,
+        steam_minutes: steamMinutes ?? null,
       })),
       { onConflict: "user_id,game_id", ignoreDuplicates: true },
     )
@@ -128,9 +146,130 @@ export async function confirmCsvImport(
     return fail(detailsError.message);
   }
 
+  revalidateLibrary();
+  return ok({ imported: created.length, skipped: skipped + items.length - created.length });
+}
+
+function revalidateLibrary() {
   revalidatePath("/library");
   revalidatePath("/board");
   revalidatePath("/timeline");
   revalidatePath("/u/[username]", "page");
-  return ok({ imported: created.length, skipped: skipped + items.length - created.length });
+}
+
+const STEAM_UNAVAILABLE = "Importação da Steam indisponível: STEAM_WEB_API_KEY não configurada.";
+const STEAM_FAILED = "Steam indisponível. Tente de novo em instantes.";
+
+export type SteamPreview =
+  { kind: "empty" } | { kind: "ready"; rows: SteamPreviewRow[]; updated: number; igdbAvailable: boolean };
+
+export async function previewSteamImport(input: SteamProfileInput): Promise<ActionResult<SteamPreview>> {
+  const user = await requireUser();
+  if (!isSteamAvailable()) return fail(STEAM_UNAVAILABLE);
+  const parsed = steamProfileSchema.safeParse(input);
+  if (!parsed.success) return validationError(parsed.error);
+  const profile = parseSteamProfile(parsed.data.profile);
+  if (!profile) return fail("Use o link do perfil, o nome personalizado ou o SteamID64");
+
+  let steamId: string | null;
+  let games: SteamGame[];
+  try {
+    steamId = "steamId" in profile ? profile.steamId : await resolveVanityUrl(profile.vanity);
+    if (!steamId) return fail("Perfil da Steam não encontrado");
+    games = await getOwnedGames(steamId);
+  } catch {
+    return fail(STEAM_FAILED);
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("steam_accounts")
+    .upsert({ user_id: user.id, steam_id: steamId }, { onConflict: "user_id" });
+  if (error) return fail(error.message);
+  if (games.length === 0) return ok({ kind: "empty" });
+
+  const igdbIds = await getIgdbIdsBySteamAppIds(games.map(({ appid }) => appid)).catch(() => null);
+  return ok(await steamPreview(games, igdbIds, 0));
+}
+
+export async function confirmSteamImport(input: ConfirmSteamImportInput): Promise<ActionResult<ImportResult>> {
+  const user = await requireUser();
+  if (!isSteamAvailable()) return fail(STEAM_UNAVAILABLE);
+  const parsed = confirmSteamImportSchema.safeParse(input);
+  if (!parsed.success) return validationError(parsed.error);
+  return importItems(
+    user.id,
+    parsed.data.map(({ row, igdbId, appid, minutes }) => ({ row, igdbId, steamAppId: appid, steamMinutes: minutes })),
+  );
+}
+
+export async function syncSteam(): Promise<ActionResult<SteamPreview>> {
+  await requireUser();
+  if (!isSteamAvailable()) return fail(STEAM_UNAVAILABLE);
+  const steamId = await getSteamId();
+  if (!steamId) return fail("Importe sua biblioteca da Steam antes de sincronizar");
+
+  let games: SteamGame[];
+  try {
+    games = await getOwnedGames(steamId);
+  } catch {
+    return fail(STEAM_FAILED);
+  }
+  if (games.length === 0) return ok({ kind: "empty" });
+
+  const entries = await getSteamEntries();
+  const linked = new Set(entries.map(({ steamAppId }) => steamAppId));
+  const unlinked = games.flatMap(({ appid }) => (linked.has(appid) ? [] : [appid]));
+  const igdbIds = await getIgdbIdsBySteamAppIds(unlinked).catch(() => null);
+  const { updates, fresh } = planSteamSync(games, entries, igdbIds ?? new Map());
+
+  if (updates.length > 0) {
+    const supabase = await createClient();
+    const { error } = await supabase.from("library_entries").upsert(updates, { onConflict: "id" });
+    if (error) return fail(error.message);
+    revalidateLibrary();
+  }
+
+  const preview = await steamPreview(fresh, igdbIds, updates.length);
+  return ok(
+    preview.kind === "ready" ? { ...preview, rows: preview.rows.filter(({ duplicate }) => !duplicate) } : preview,
+  );
+}
+
+async function steamPreview(
+  games: SteamGame[],
+  igdbIds: Map<number, number> | null,
+  updated: number,
+): Promise<SteamPreview> {
+  const snapshot = await getLibrarySnapshot();
+  let byAppId = new Map<number, IgdbGame>();
+  let search: Map<number, IgdbGame[]> | null = null;
+
+  if (igdbIds) {
+    try {
+      const linkedIds = [...new Set(games.flatMap(({ appid }) => igdbIds.get(appid) ?? []))];
+      const igdbGames = new Map((await getGamesByIds(linkedIds)).map((game) => [game.igdbId, game]));
+      byAppId = new Map(
+        games.flatMap(({ appid }) => {
+          const game = igdbGames.get(igdbIds.get(appid) ?? 0);
+          return game ? [[appid, game] as const] : [];
+        }),
+      );
+      const toSearch = games.filter(
+        ({ appid, name }) =>
+          !byAppId.has(appid) && !snapshot.steamAppIds.has(appid) && !snapshot.keys.has(entryKey(name, STEAM_PLATFORM)),
+      );
+      const found = await searchGamesMany(toSearch.map(({ name }) => name));
+      search = new Map(toSearch.map(({ appid }, index) => [appid, found[index]]));
+    } catch {
+      byAppId = new Map();
+    }
+  }
+
+  return {
+    kind: "ready",
+    rows: buildSteamPreview(games, snapshot, byAppId, search),
+    updated,
+    igdbAvailable: search !== null,
+  };
 }
