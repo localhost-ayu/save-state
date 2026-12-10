@@ -40,7 +40,7 @@ Tools like Backloggd and MyAnimeList are great for cataloguing, but they look th
 
 ## Importing from CSV
 
-Bring a library from a spreadsheet or another tracker. Upload a CSV, review every row (IGDB match, suggested status, problems found) and pick which ones to import. Running the same file again does not create duplicates.
+Bring a library from a spreadsheet or another tracker with a CSV in this format. Importing the same file again does not create duplicates.
 
 ```csv
 title,platform,status,rating,platinum,ownership,started_on,finished_on,hours,review
@@ -55,6 +55,7 @@ Pokémon Red,Game Boy,backlog,,,physical,,,,
 - **Rating**: 0 to 10 in steps of 0.5 (`8,5` works). Fractions are scaled, so `4.5/5` becomes 9.
 - **Dates**: `2024-03-10`, `10/03/2024`, or just the month (`2024-03`, `03/2024`) or year (`2024`) when you do not remember the day.
 - **Hours**: `12`, `12,5`, `12h` or `12:30`. Dates and hours become a playthrough.
+- **Review**: imported reviews are private; make them public on each game's page.
 - **Platinum**: `yes`/`sim`/`x`/`1` or blank. **Ownership**: `physical`, `digital`, `borrowed`, `alternative`, `subscription` (or their Portuguese names), several separated by `|`.
 - **Duplicates**: a row is skipped when the game is already in your library, by IGDB game or, for manual entries, by title and platform (ignoring case, accents and punctuation). Repeated rows in the same file count once.
 - **From Backloggd**: copy your list into this template.

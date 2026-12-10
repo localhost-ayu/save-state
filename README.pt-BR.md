@@ -40,7 +40,7 @@ Backloggd e MyAnimeList são ótimos para catalogar, mas são iguais para todo m
 
 ## Importar de CSV
 
-Traga a biblioteca de uma planilha ou de outro site. Envie um CSV, confira cada linha (jogo encontrado no IGDB, status sugerido, problemas) e escolha o que importar. Importar o mesmo arquivo de novo não duplica nada.
+Traga a biblioteca de uma planilha ou de outro site com um CSV neste formato. Importar o mesmo arquivo de novo não duplica nada.
 
 ```csv
 titulo;plataforma;status;nota;platina;posse;data_inicio;data_fim;horas;review
@@ -55,6 +55,7 @@ Pokémon Red;Game Boy;Backlog;;;mídia física;;;;
 - **Nota**: de 0 a 10, de 0,5 em 0,5 (`8,5` funciona). Frações são convertidas, então `4.5/5` vira 9.
 - **Datas**: `10/03/2024`, `2024-03-10`, ou só o mês (`03/2024`, `2024-03`) ou o ano (`2024`) quando você não lembra o dia.
 - **Horas**: `12`, `12,5`, `12h` ou `12:30`. Datas e horas viram uma jornada.
+- **Review**: reviews importadas entram como privadas; deixe públicas na página de cada jogo.
 - **Platina**: `sim`/`yes`/`x`/`1` ou em branco. **Posse**: `mídia física`, `digital`, `emprestado`, `métodos alternativos`, `assinatura` (ou os nomes em inglês), vários separados por `|`.
 - **Duplicados**: a linha é ignorada quando o jogo já está na biblioteca, pelo jogo do IGDB ou, nos manuais, por título e plataforma (sem diferenciar maiúsculas, acentos e pontuação). Linhas repetidas no mesmo arquivo contam uma vez.
 - **Vindo do Backloggd**: copie sua lista para este modelo.
