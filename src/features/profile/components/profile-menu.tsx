@@ -88,7 +88,7 @@ export function ProfileMenu({ username, displayName, avatarPath }: Props) {
           onPointerUp={onSheetUp}
           onPointerCancel={onSheetUp}
           onClickCapture={(event) => {
-            if (!dragged.current) return;
+            if (!dragged.current || event.detail === 0) return;
             dragged.current = false;
             event.preventDefault();
             event.stopPropagation();

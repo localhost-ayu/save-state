@@ -470,14 +470,15 @@ dialog[open]::backdrop {
   }
 }
 
-/* iOS Safari: no grey tap flash, no double-tap zoom delay on controls. */
-a,
-button,
-[role="button"],
-summary,
-label {
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
+@layer base {
+  a,
+  button,
+  [role="button"],
+  summary,
+  label {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
