@@ -19,7 +19,7 @@ create policy "retro_accounts: owner" on public.retro_accounts
 create table public.retro_progress (
   user_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
   ra_game_id integer not null check (ra_game_id > 0),
-  library_entry_id uuid unique references public.library_entries (id) on delete set null,
+  library_entry_id uuid unique deferrable references public.library_entries (id) on delete set null,
   title text not null,
   console_id integer not null,
   console_name text not null,
