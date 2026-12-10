@@ -23,12 +23,12 @@ type Props = {
 
 const INTERACTIVE = "a, button, input, select, textarea, label";
 const HOLD_MS = 300;
+const SWIPE_PX = 40;
 
 function inEditor(target: EventTarget | null, player: HTMLDialogElement | null) {
   const dialog = target instanceof Element ? target.closest("dialog") : null;
   return dialog !== null && dialog !== player;
 }
-const SWIPE_PX = 40;
 
 function Icon({ path }: { path: string }) {
   return (
@@ -93,6 +93,10 @@ export function WrappedStories({ wrapped, profile, closeHref, closeLabel, owner 
   }, []);
 
   function onPointerDown(event: PointerEvent) {
+    if (inEditor(event.target, player.current)) {
+      press.current = null;
+      return;
+    }
     press.current = { x: event.clientX, y: event.clientY, at: Date.now() };
     setHolding(true);
   }
