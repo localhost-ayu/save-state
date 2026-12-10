@@ -7,6 +7,8 @@ import type { EntryDetail } from "@/features/library/queries";
 import { formatPartialDate } from "@/features/timeline/lib";
 import { mediaUrl } from "@/lib/media";
 import { addJournalEntry, deleteJournalEntry } from "../actions";
+import type { JournalContent } from "../lib";
+import { RichContent } from "./rich-content";
 
 export function JournalSection({
   entryId,
@@ -98,7 +100,7 @@ export function JournalSection({
                 </button>
               </div>
               {entry.title && <h3 className="font-medium">{entry.title}</h3>}
-              <p className="text-sm whitespace-pre-line">{entry.body}</p>
+              <RichContent content={entry.content as JournalContent} className="text-sm" />
               {screenshots.some((shot) => shot.journal_entry_id === entry.id) && (
                 <div className="mt-1 flex flex-wrap gap-2">
                   {screenshots
