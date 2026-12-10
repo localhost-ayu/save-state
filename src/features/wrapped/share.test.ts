@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { contrastRatio } from "@/features/appearance/color";
 import { parseTheme } from "@/features/appearance/theme";
+import { mediaUrl } from "@/lib/media";
 import { coverSource, fetchImageDataUrl, fontCssUrl, fontFileUrl, imageType, shareColors, shareFonts } from "./share";
 
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10]);
@@ -22,6 +23,20 @@ describe("imageType", () => {
 describe("fetchImageDataUrl", () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it("only fetches igdb and own storage covers", async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    await expect(fetchImageDataUrl("http://10.0.0.5/cover.jpg")).resolves.toBeNull();
+    await expect(fetchImageDataUrl(mediaUrl("../../../rest/v1/profiles"))).resolves.toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("skips covers over the size limit", async () => {
+    const big = new Response(JPEG, { headers: { "content-length": String(11 * 1024 * 1024) } });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(big));
+    await expect(fetchImageDataUrl("https://images.igdb.com/big.jpg")).resolves.toBeNull();
+  });
+
   it("returns a data URL for a valid cover", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JPEG)));
     await expect(fetchImageDataUrl("https://images.igdb.com/cover.jpg")).resolves.toBe(
@@ -33,7 +48,7 @@ describe("fetchImageDataUrl", () => {
     await expect(fetchImageDataUrl(null)).resolves.toBeNull();
 
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("nope", { status: 404 })));
-    await expect(fetchImageDataUrl("https://x/404.jpg")).resolves.toBeNull();
+    await expect(fetchImageDataUrl("https://images.igdb.com/404.jpg")).resolves.toBeNull();
 
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<html></html>")));
     await expect(fetchImageDataUrl("https://x/page.jpg")).resolves.toBeNull();

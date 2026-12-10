@@ -69,12 +69,21 @@ async function webpToPng(bytes: Uint8Array) {
   return new Uint8Array(await sharp(bytes).png().toBuffer());
 }
 
+const MAX_COVER_BYTES = 10 * 1024 * 1024;
+
+function isAllowedCover(url: string) {
+  const href = new URL(url).href;
+  return ["https://images.igdb.com/", mediaUrl("")].some((prefix) => href.startsWith(prefix));
+}
+
 export async function fetchImageDataUrl(url: string | null) {
   if (!url) return null;
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(COVER_TIMEOUT_MS) });
-    if (!response.ok) return null;
+    if (!isAllowedCover(url)) return null;
+    const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(COVER_TIMEOUT_MS) });
+    if (!response.ok || Number(response.headers.get("content-length") ?? 0) > MAX_COVER_BYTES) return null;
     let bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.byteLength > MAX_COVER_BYTES) return null;
     let type = imageType(bytes);
     if (type === "image/webp") {
       bytes = await webpToPng(bytes);
