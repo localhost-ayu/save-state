@@ -5,6 +5,7 @@ import { fail, ok, validationError, type ActionResult } from "@/lib/action-resul
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { CoverPreference } from "@/types/database";
+import { isWrappedYearAvailable } from "./lib";
 import { wrappedCoverSchema, wrappedPicksSchema, type WrappedPicksInput } from "./schemas";
 
 function revalidateWrapped(username: string | undefined) {
@@ -18,6 +19,7 @@ export async function saveWrappedPicks(input: WrappedPicksInput): Promise<Action
   if (!parsed.success) return validationError(parsed.error);
 
   const { year, entryIds } = parsed.data;
+  if (!isWrappedYearAvailable(year)) return fail("Retrospectiva indisponível para esse ano");
   const supabase = await createClient();
 
   if (entryIds.length > 0) {
