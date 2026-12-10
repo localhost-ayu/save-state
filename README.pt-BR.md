@@ -38,6 +38,17 @@ Backloggd e MyAnimeList são ótimos para catalogar, mas são iguais para todo m
   <img src=".github/screenshots/mobile-profile.webp" alt="Perfil público no celular" width="260" />
 </p>
 
+## RetroAchievements
+
+Informe seu usuário do RetroAchievements e sincronize para trazer o progresso de todo jogo em que você desbloqueou alguma coisa.
+
+- **Casamento**: o RetroAchievements não tem id do IGDB, então cada jogo é sugerido por título e console (ignorando maiúsculas, acentos, pontuação e "The", então "Legend of Zelda, The" encontra "The Legend of Zelda"). Nada é ligado antes de você confirmar, e dá para escolher outro jogo da biblioteca ou desfazer a ligação depois.
+- **Console**: uma sugestão na mesma plataforma da entrada da biblioteca (ou, quando a entrada não tem plataforma, numa das plataformas do jogo) vem primeiro; o mesmo título em outro console também aparece, marcado como não exato. Hacks e subsets mantêm as marcações no título, então não são sugeridos para o jogo original.
+- **Progresso**: conquistas desbloqueadas sobre o total do set, as de hardcore à parte, e o maior prêmio: Beaten (softcore ou hardcore), Completed (todas as conquistas em softcore) ou Mastered (todas em hardcore).
+- **Platina**: Mastered é um selo próprio e nunca marca a platina sozinho; você decide.
+- **Sincronizar de novo**: atualiza o progresso de todos os jogos, ligados ou não. Os jogos já ligados continuam ligados.
+- **Privacidade**: seu usuário do RetroAchievements fica visível só para você. Num perfil público, o progresso dos jogos ligados é público como o resto da biblioteca.
+
 ## Refinos para a v1
 
 O que falta antes da primeira versão pública:
@@ -60,12 +71,13 @@ cp .env.example .env.local
 
 Preencha o `.env.local`:
 
-| Variável                                                                                  | Onde obter                                                                             |
-| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys, ou a saída de `npm run db:start`               |
-| `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET`                                                    | Crie uma aplicação em [dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps) |
+| Variável                                                                                  | Onde obter                                                                                        |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys, ou a saída de `npm run db:start`                          |
+| `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET`                                                    | Crie uma aplicação em [dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps)            |
+| `RA_API_KEY`                                                                              | Web API key em Settings → Keys no [retroachievements.org](https://retroachievements.org/settings) |
 
-O IGDB é opcional: sem as chaves, a busca fica desligada, mas o cadastro manual funciona.
+O IGDB é opcional: sem as chaves, a busca fica desligada, mas o cadastro manual funciona. A chave do RetroAchievements também é opcional: sem ela, a integração fica escondida.
 
 ### Banco
 
@@ -125,6 +137,6 @@ As variáveis `NEXT_PUBLIC_*` entram no build da imagem; as demais são lidas do
 
 [PolyForm Noncommercial 1.0.0](LICENSE). Você pode usar, estudar e modificar para fins não comerciais, mantendo os avisos obrigatórios e o crédito ao autor. Para uma licença comercial, use o formulário indicado no `LICENSE`.
 
-Dados de jogos fornecidos pelo [IGDB](https://www.igdb.com). O Save State é um projeto pessoal, sem afiliação com Sony, Nintendo, Microsoft, Valve, IGDB, Twitch ou qualquer publisher. Nomes, capas e marcas pertencem aos respectivos donos.
+Dados de jogos fornecidos pelo [IGDB](https://www.igdb.com). Progresso de conquistas fornecido pelo [RetroAchievements](https://retroachievements.org). O Save State é um projeto pessoal, sem afiliação com Sony, Nintendo, Microsoft, Valve, IGDB, Twitch, RetroAchievements ou qualquer publisher. Nomes, capas e marcas pertencem aos respectivos donos.
 
 Feito por [Nathã Grazzioli (localhost-ayu)](https://github.com/localhost-ayu) · natha@grazzioli.dev
