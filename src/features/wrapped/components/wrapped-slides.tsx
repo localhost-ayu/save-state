@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { mediaUrl } from "@/lib/media";
 import type { Wrapped, WrappedGame } from "../lib";
 import type { WrappedPage } from "../queries";
+import { WrappedShare } from "./wrapped-share";
 
 type Profile = WrappedPage["profile"];
 
@@ -640,49 +641,59 @@ function TopFive({ wrapped, topFiveAction }: SlideOptions) {
 
 function Closing({ wrapped, profile, closing }: SlideOptions) {
   const hours = fmt(wrapped.hours);
+  const summary = `Imagem da retrospectiva ${wrapped.year} de @${profile.username}: ${plural(wrapped.counts.finished, "finalizado", "finalizados")}, ${hours} horas, top 5 ${wrapped.topFive.map((game) => game.title).join(", ")}.`;
   return (
     <div className="wrapped-in flex flex-1 flex-col gap-4">
       <h2 className="font-display text-[1.75rem] leading-[1.1] font-bold">Arquivo salvo. Bora compartilhar?</h2>
-      <div
-        role="img"
-        aria-label={`Prévia da retrospectiva ${wrapped.year} de @${profile.username}: ${plural(wrapped.counts.finished, "finalizado", "finalizados")}, ${hours} horas.`}
-        className="flex aspect-[9/16] w-[min(14rem,calc(45dvh*0.5625))] flex-col gap-3 self-center rounded-card border border-border bg-surface-solid p-[18px] shadow-[0_24px_60px_rgb(0_0_0/0.35)]"
+      <WrappedShare
+        src={`/u/${profile.username}/wrapped/${wrapped.year}/story`}
+        fileName={`save-state-wrapped-${wrapped.year}.png`}
+        title={`Retrospectiva ${wrapped.year}`}
+        alt={summary}
+        fallback={
+          <div
+            role="img"
+            aria-label={summary}
+            className="flex aspect-[9/16] w-[min(14rem,calc(45dvh*0.5625))] flex-col gap-3 self-center rounded-card border border-border bg-surface-solid p-[18px] shadow-[0_24px_60px_rgb(0_0_0/0.35)]"
+          >
+            <span className="flex items-center gap-1.5 font-label text-[8px] leading-none font-semibold tracking-[0.12em]">
+              <SaveIcon className="size-3.5" />
+              SAVE STATE
+            </span>
+            <span className="font-display text-[2.125rem] leading-[0.95] font-bold">
+              Wrapped
+              <br />
+              {wrapped.year}
+            </span>
+            <span className="truncate font-label text-[9px] leading-none font-medium text-muted">
+              @{profile.username}
+            </span>
+            <span className="flex items-end gap-[4%]">
+              {wrapped.topFive.map((game, index) => (
+                <Cover
+                  key={game.id}
+                  game={game}
+                  sizes={index === 0 ? "52px" : "28px"}
+                  className={cn("rounded-[4px]", index === 0 ? "w-[28%]" : "w-[15%]")}
+                />
+              ))}
+            </span>
+            <span className="mt-auto flex gap-3">
+              <span className="flex flex-col">
+                <span className="font-display text-[22px] leading-none font-bold text-accent-text">{hours}</span>
+                <span className="font-label text-[8px] leading-[1.3] font-medium text-muted">HORAS</span>
+              </span>
+              <span className="flex flex-col">
+                <span className="font-display text-[22px] leading-none font-bold">{wrapped.counts.finished}</span>
+                <span className="font-label text-[8px] leading-[1.3] font-medium text-muted">FINALIZADOS</span>
+              </span>
+            </span>
+          </div>
+        }
       >
-        <span className="flex items-center gap-1.5 font-label text-[8px] leading-none font-semibold tracking-[0.12em]">
-          <SaveIcon className="size-3.5" />
-          SAVE STATE
-        </span>
-        <span className="font-display text-[2.125rem] leading-[0.95] font-bold">
-          Wrapped
-          <br />
-          {wrapped.year}
-        </span>
-        <span className="truncate font-label text-[9px] leading-none font-medium text-muted">@{profile.username}</span>
-        <span className="flex items-end gap-[4%]">
-          {wrapped.topFive.map((game, index) => (
-            <Cover
-              key={game.id}
-              game={game}
-              sizes={index === 0 ? "52px" : "28px"}
-              className={cn("rounded-[4px]", index === 0 ? "w-[28%]" : "w-[15%]")}
-            />
-          ))}
-        </span>
-        <span className="mt-auto flex gap-3">
-          <span className="flex flex-col">
-            <span className="font-display text-[22px] leading-none font-bold text-accent-text">{hours}</span>
-            <span className="font-label text-[8px] leading-[1.3] font-medium text-muted">HORAS</span>
-          </span>
-          <span className="flex flex-col">
-            <span className="font-display text-[22px] leading-none font-bold">{wrapped.counts.finished}</span>
-            <span className="font-label text-[8px] leading-[1.3] font-medium text-muted">FINALIZADOS</span>
-          </span>
-        </span>
-      </div>
-      <div className="mt-auto flex flex-col gap-2.5">
         {closing}
         <p className="text-center text-xs leading-[1.4] text-muted">O Wrapped fica disponível até 3 de janeiro.</p>
-      </div>
+      </WrappedShare>
     </div>
   );
 }
