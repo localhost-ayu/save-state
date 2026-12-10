@@ -24,6 +24,15 @@ Tools like Backloggd and MyAnimeList are great for cataloguing, but they look th
 - **Finished gallery**: every completed game grouped by the year you finished it, with rating and hours.
 - **Installable** on the phone's home screen, and you can delete your account and everything in it from the settings.
 
+## Wrapped
+
+A yearly recap that opens from December 1st to January 3rd (São Paulo time). In January it shows the year that just ended.
+
+- **Hours of the year**: hours of every playthrough that ended in the year (finished or dropped) plus playthroughs still in progress that started in it. A run that started last year and ended this year counts fully in this year. Hours per month spread each run evenly over the days it covers inside the year.
+- **Finished**: a completed playthrough ended in the year, or the game is marked Finished without a dated completed playthrough and its status changed in the year. Platinums count when the game was also finished in the year.
+- **Top 5**: rating, then hours. You can pick and reorder your own; picks that no longer exist fall back to the default order.
+- The public version only exists for public profiles and never shows private reviews or journal entries.
+
 ## Screenshots
 
 |                                   Kanban                                    |                                     Game page                                     |
