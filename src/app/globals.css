@@ -57,3 +57,20 @@ body {
     padding-bottom: 5.5rem;
   }
 }
+
+@keyframes wrapped-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes wrapped-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+[data-wrapped-paused] * {
+  animation-play-state: paused;
+}
