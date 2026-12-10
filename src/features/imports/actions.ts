@@ -11,6 +11,8 @@ import { buildPreview, claimEntry, entryKey, playthroughFromRow, type ParsedRow,
 import { getLibrarySnapshot } from "./queries";
 import { MAX_CSV_BYTES, confirmImportSchema, type ConfirmImportInput } from "./schemas";
 
+const DELETE_CHUNK = 100;
+
 export type CsvPreview = { rows: PreviewRow[]; igdbAvailable: boolean };
 
 export async function previewCsvImport(formData: FormData): Promise<ActionResult<CsvPreview>> {
@@ -109,15 +111,21 @@ export async function confirmCsvImport(
     const playthrough = playthroughFromRow(row);
     return playthrough ? [{ ...playthrough, library_entry_id: row.entryId }] : [];
   });
-  if (playthroughs.length > 0) {
-    const { error } = await supabase.from("playthroughs").insert(playthroughs);
-    if (error) return fail(error.message);
-  }
-
-  const reviews = created.flatMap((row) => (row.review ? [{ library_entry_id: row.entryId, body: row.review }] : []));
-  if (reviews.length > 0) {
-    const { error } = await supabase.from("reviews").insert(reviews);
-    if (error) return fail(error.message);
+  const reviews = created.flatMap((row) =>
+    row.review ? [{ library_entry_id: row.entryId, body: row.review, is_private: true }] : [],
+  );
+  const detailsError =
+    (playthroughs.length > 0 ? (await supabase.from("playthroughs").insert(playthroughs)).error : null) ??
+    (reviews.length > 0 ? (await supabase.from("reviews").insert(reviews)).error : null);
+  if (detailsError) {
+    const ids = entries.map((entry) => entry.id);
+    for (let start = 0; start < ids.length; start += DELETE_CHUNK) {
+      await supabase
+        .from("library_entries")
+        .delete()
+        .in("id", ids.slice(start, start + DELETE_CHUNK));
+    }
+    return fail(detailsError.message);
   }
 
   revalidatePath("/library");
