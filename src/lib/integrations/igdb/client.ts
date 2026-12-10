@@ -150,3 +150,22 @@ export async function getGamesByIds(igdbIds: number[]): Promise<IgdbGame[]> {
   }
   return games;
 }
+
+const STEAM_SOURCE = 1;
+
+export async function getIgdbIdsBySteamAppIds(appids: number[]): Promise<Map<number, number>> {
+  const igdbIds = new Map<number, number>();
+  for (let start = 0; start < appids.length; start += IDS_PER_QUERY) {
+    const chunk = appids.slice(start, start + IDS_PER_QUERY);
+    const result = await query(
+      "external_games",
+      `fields game,uid; where external_game_source = ${STEAM_SOURCE} & uid = (${chunk.map((id) => `"${id}"`).join(",")}); limit ${IDS_PER_QUERY};`,
+      z.array(z.object({ game: z.number().optional(), uid: z.string().optional() })),
+    );
+    for (const { game, uid } of result) {
+      const appid = Number(uid);
+      if (game && Number.isInteger(appid) && !igdbIds.has(appid)) igdbIds.set(appid, game);
+    }
+  }
+  return igdbIds;
+}
