@@ -644,7 +644,6 @@ function Closing({ wrapped, profile, closing }: SlideOptions) {
     <div className="wrapped-in flex flex-1 flex-col gap-4">
       <h2 className="font-display text-[1.75rem] leading-[1.1] font-bold">Arquivo salvo. Bora compartilhar?</h2>
       <div
-        data-share-slot=""
         role="img"
         aria-label={`Prévia da retrospectiva ${wrapped.year} de @${profile.username}: ${plural(wrapped.counts.finished, "finalizado", "finalizados")}, ${hours} horas.`}
         className="flex aspect-[9/16] w-[min(14rem,calc(45dvh*0.5625))] flex-col gap-3 self-center rounded-card border border-border bg-surface-solid p-[18px] shadow-[0_24px_60px_rgb(0_0_0/0.35)]"

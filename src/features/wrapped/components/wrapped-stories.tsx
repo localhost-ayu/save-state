@@ -135,6 +135,7 @@ export function WrappedStories({ wrapped, profile, closeHref, closeLabel, owner 
   }
 
   function onPointerDown(event: PointerEvent) {
+    if (!event.isPrimary) return;
     if (inEditor(event.target, player.current)) {
       press.current = null;
       return;
@@ -145,6 +146,7 @@ export function WrappedStories({ wrapped, profile, closeHref, closeLabel, owner 
   }
 
   function onPointerMove(event: PointerEvent) {
+    if (!event.isPrimary) return;
     const start = press.current;
     const element = frame.current;
     if (!start || !element || event.buttons === 0 || reducedMotion()) return;
@@ -157,6 +159,7 @@ export function WrappedStories({ wrapped, profile, closeHref, closeLabel, owner 
   }
 
   function onPointerUp(event: PointerEvent) {
+    if (!event.isPrimary) return;
     release();
     const start = press.current;
     if (!start) return;

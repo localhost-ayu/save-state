@@ -163,6 +163,7 @@ function CoverToggle({ initial }: { initial: CoverPreference }) {
             key={value}
             type="button"
             aria-pressed={cover === value}
+            disabled={pending}
             onClick={() => change(value)}
             className={cn(
               "relative min-h-11 w-28 text-[13px] font-semibold transition-colors",
