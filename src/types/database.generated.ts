@@ -141,6 +141,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"retro_accounts": {
+                  Row: {
+                    "created_at": string,"ulid": string,"updated_at": string,"user_id": string,"username": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"ulid": string,"updated_at"?: string,"user_id"?: string,"username": string
+                  }
+                  Update: {
+                    "created_at"?: string,"ulid"?: string,"updated_at"?: string,"user_id"?: string,"username"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "retro_accounts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"retro_progress": {
+                  Row: {
+                    "award": string | null,"awarded_at": string | null,"console_id": number,"console_name": string,"earned": number,"earned_hardcore": number,"icon_url": string | null,"last_unlock_at": string | null,"library_entry_id": string | null,"ra_game_id": number,"synced_at": string,"title": string,"total": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "award"?: string | null,"awarded_at"?: string | null,"console_id": number,"console_name": string,"earned"?: number,"earned_hardcore"?: number,"icon_url"?: string | null,"last_unlock_at"?: string | null,"library_entry_id"?: string | null,"ra_game_id": number,"synced_at"?: string,"title": string,"total"?: number,"user_id"?: string
+                  }
+                  Update: {
+                    "award"?: string | null,"awarded_at"?: string | null,"console_id"?: number,"console_name"?: string,"earned"?: number,"earned_hardcore"?: number,"icon_url"?: string | null,"last_unlock_at"?: string | null,"library_entry_id"?: string | null,"ra_game_id"?: number,"synced_at"?: string,"title"?: string,"total"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "retro_progress_library_entry_id_fkey"
+      columns: ["library_entry_id"]
+isOneToOne: true
+      referencedRelation: "library_entries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "retro_progress_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"reviews": {
                   Row: {
                     "body": string,"created_at": string,"is_private": boolean,"library_entry_id": string,"updated_at": string,"user_id": string
