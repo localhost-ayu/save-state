@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { type CSSProperties, Suspense } from "react";
 import { ThemeBackdrop, ThemeStyle } from "@/features/appearance/components/theme-style";
 import { CopyLinkButton } from "@/features/profile/components/copy-link-button";
 import { ProfileSections } from "@/features/profile/components/profile-sections";
@@ -42,7 +42,7 @@ function ProfileCard({ data }: { data: PublicProfile }) {
         />
       </div>
       <div className="flex flex-col gap-3.5 px-6 pb-6">
-        <div className="relative -mt-12 size-24 overflow-hidden rounded-full bg-surface-raised ring-4 ring-surface-solid">
+        <div className="relative -mt-12 size-24 animate-land overflow-hidden rounded-full bg-surface-raised ring-4 ring-surface-solid">
           {profile.avatar_path ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={mediaUrl(profile.avatar_path)} alt={`Foto de ${name}`} className="size-full object-cover" />
@@ -70,7 +70,10 @@ function ProfileCard({ data }: { data: PublicProfile }) {
           ].map(([label, value]) => (
             <div key={label} className="flex flex-col-reverse">
               <dt className="font-label text-[10px] tracking-[0.1em] text-muted uppercase">{label}</dt>
-              <dd className="font-display text-[1.375rem] font-bold">{value}</dd>
+              <dd className="font-display text-[1.375rem] font-bold">
+                <span aria-hidden="true" className="roll" style={{ "--num": value } as CSSProperties} />
+                <span className="sr-only">{value}</span>
+              </dd>
             </div>
           ))}
         </dl>
@@ -82,7 +85,7 @@ function ProfileCard({ data }: { data: PublicProfile }) {
                   href={link.url}
                   rel="noopener noreferrer me"
                   target="_blank"
-                  className="flex min-h-11 items-center gap-2.5 rounded-control border border-border-strong bg-surface-solid px-3.5 text-[15px] hover:bg-surface-raised"
+                  className="flex min-h-11 press items-center gap-2.5 rounded-control border border-border-strong bg-surface-solid px-3.5 text-[15px] transition hover:bg-surface-raised"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -130,7 +133,7 @@ function OwnerBar({ isPublic }: { isPublic: boolean }) {
       </span>
       <Link
         href="/settings/profile"
-        className="flex min-h-11 items-center rounded-pill bg-accent-fill px-4 font-semibold text-accent-fill-contrast"
+        className="flex min-h-11 press items-center rounded-pill bg-accent-fill px-4 font-semibold text-accent-fill-contrast transition"
       >
         Editar perfil
       </Link>
@@ -163,7 +166,7 @@ async function Profile({ params }: PageProps<"/u/[username]">) {
 
 export default function PublicProfilePage(props: PageProps<"/u/[username]">) {
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6">
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-[max(1rem,env(safe-area-inset-left))] pt-[max(1.5rem,env(safe-area-inset-top))] pb-6">
       <Suspense fallback={<p className="self-start rounded-control scrim px-3 py-2 text-page">Carregando…</p>}>
         <Profile {...props} />
       </Suspense>

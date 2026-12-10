@@ -23,6 +23,7 @@ export function Roulette({ entries }: { entries: LibraryEntry[] }) {
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stage = useRef<HTMLElement>(null);
 
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
 
@@ -44,8 +45,11 @@ export function Roulette({ entries }: { entries: LibraryEntry[] }) {
     if (!winner) return;
     setResult(null);
     setMessage(null);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // On phones the reel sits below the controls: bring it on screen so the spin is seen.
+    stage.current?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || candidates.length === 1) {
+    if (reduced || candidates.length === 1) {
       setHighlight(winner);
       setResult(winner);
       return;
@@ -91,7 +95,7 @@ export function Roulette({ entries }: { entries: LibraryEntry[] }) {
                 aria-pressed={statuses.includes(status)}
                 onClick={() => toggleStatus(status)}
                 disabled={spinning}
-                className="rounded-pill border border-border-strong px-3 py-1.5 text-sm aria-pressed:border-accent-fill aria-pressed:bg-accent-fill aria-pressed:text-accent-fill-contrast"
+                className="min-h-11 press rounded-pill border border-border-strong px-3.5 text-sm transition aria-pressed:border-accent-fill aria-pressed:bg-accent-fill aria-pressed:text-accent-fill-contrast"
               >
                 {STATUS_LABELS[status]}
               </button>
@@ -150,20 +154,26 @@ export function Roulette({ entries }: { entries: LibraryEntry[] }) {
       </section>
 
       <section
+        ref={stage}
         aria-live="polite"
         className={cn(
-          "flex flex-col items-center gap-4 self-start rounded-card surface p-6 text-center text-text lg:sticky lg:top-24",
+          "flex scroll-mt-20 scroll-mb-24 flex-col items-center gap-4 self-start rounded-card surface p-6 text-center text-text sm:scroll-mb-4 lg:sticky lg:top-24",
           result && "border-accent",
         )}
       >
         {shown ? (
           <>
             <GameCover
+              key={result?.id ?? "spin"}
               title={shown.game.title}
               coverUrl={shown.game.cover_url}
               customCoverPath={shown.custom_cover_path}
               sizes="224px"
-              className={cn("w-56 rounded-card transition", spinning && "scale-95 opacity-80")}
+              className={cn(
+                "w-56 rounded-card transition",
+                spinning && "scale-95 animate-[wiggle_140ms_linear_infinite] opacity-80",
+                result && "animate-land shadow-2xl",
+              )}
             />
             <div className="flex flex-col items-center gap-2">
               <span className="font-label text-xs tracking-[0.08em] text-accent-text uppercase">
@@ -181,7 +191,8 @@ export function Roulette({ entries }: { entries: LibraryEntry[] }) {
                 )}
                 <Link
                   href={`/games/${result.id}`}
-                  className="inline-flex h-10 items-center rounded-control bg-surface-raised px-4 text-sm font-medium"
+                  transitionTypes={["nav-forward"]}
+                  className="inline-flex min-h-11 press items-center rounded-control bg-surface-raised px-4 text-sm font-medium transition"
                 >
                   Abrir jogo
                 </Link>
@@ -192,7 +203,7 @@ export function Roulette({ entries }: { entries: LibraryEntry[] }) {
         ) : (
           <div className="flex flex-col items-center gap-5 py-6">
             {preview.length > 0 && (
-              <div className="flex h-44 items-center justify-center" aria-hidden="true">
+              <div className="group flex h-44 items-center justify-center" aria-hidden="true">
                 {preview.map((entry, index) => (
                   <GameCover
                     key={entry.id}
@@ -202,9 +213,9 @@ export function Roulette({ entries }: { entries: LibraryEntry[] }) {
                     sizes="112px"
                     className={cn(
                       "w-28 rounded-[calc(var(--card-radius)*0.6)] shadow-xl",
-                      index === 0 && "z-0 -mr-10 -rotate-8 opacity-80",
+                      index === 0 && "z-0 -mr-10 origin-bottom -rotate-8 opacity-80 transition group-hover:-rotate-14",
                       index === 1 && "z-10 scale-110",
-                      index === 2 && "z-0 -ml-10 rotate-8 opacity-80",
+                      index === 2 && "z-0 -ml-10 origin-bottom rotate-8 opacity-80 transition group-hover:rotate-14",
                     )}
                   />
                 ))}

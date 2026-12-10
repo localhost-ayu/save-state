@@ -34,6 +34,21 @@
   backdrop-filter: blur(var(--glass-blur));
 }
 
+/* Same glass as surface, painted on a ::before layer: a backdrop-filter on the element itself would
+   trap position:fixed children (the mobile account sheet) inside it. */
+@utility surface-layer {
+  border: 1px solid var(--border);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--surface);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
+  }
+}
+
 /* Tray behind small text that sits on the page background: text uses --page-text / --page-muted. */
 @utility scrim {
   background-color: var(--page-scrim);
@@ -55,5 +70,432 @@ body {
 @media (max-width: 639px) {
   body:has([data-bottom-nav]) {
     padding-bottom: 5.5rem;
+  }
+}
+
+/* Motion: one easing family for the whole app; prefers-reduced-motion flattens all of it below. */
+@theme {
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@property --num {
+  syntax: "<integer>";
+  initial-value: 0;
+  inherits: false;
+}
+
+@keyframes roll-up {
+  from {
+    --num: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes squash {
+  50% {
+    transform: scale(1.18, 0.82);
+  }
+}
+
+/* Anticipation: sinks while pressed, springs past its size on release. Pair with `transition`. */
+@utility press {
+  transition-timing-function: var(--ease-spring);
+  transition-duration: 350ms;
+  &:active {
+    scale: 0.96;
+    transition-duration: 80ms;
+  }
+}
+
+/* Children enter one after another; from the 8th on they arrive together. */
+@utility stagger {
+  & > * {
+    animation: rise 450ms var(--ease-out-expo) both;
+  }
+  & > :nth-child(2) {
+    animation-delay: 45ms;
+  }
+  & > :nth-child(3) {
+    animation-delay: 90ms;
+  }
+  & > :nth-child(4) {
+    animation-delay: 135ms;
+  }
+  & > :nth-child(5) {
+    animation-delay: 180ms;
+  }
+  & > :nth-child(6) {
+    animation-delay: 225ms;
+  }
+  & > :nth-child(7) {
+    animation-delay: 270ms;
+  }
+  & > :nth-child(n + 8) {
+    animation-delay: 315ms;
+  }
+}
+
+/* Integer that counts up from 0 on first paint. Set --num inline and keep an sr-only copy of the value. */
+@utility roll {
+  animation: roll-up 1.2s var(--ease-out-expo) both;
+  counter-reset: num var(--num);
+  font-variant-numeric: tabular-nums;
+  &::after {
+    content: counter(num);
+  }
+}
+
+/* Horizontal rows that always settle on an item. */
+@utility snap-row {
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  & > * {
+    scroll-snap-align: start;
+  }
+}
+
+/* Dialogs grow out of the control that opened them (--origin is set by <Dialog>). */
+dialog[open] {
+  animation: pop-in 240ms var(--ease-spring);
+  transform-origin: var(--origin, center);
+}
+
+dialog[open]::backdrop {
+  animation: fade-in 200ms ease-out;
+}
+
+/* Route view transitions: covers morph between pages, the nav pill squashes while it travels. */
+::view-transition-group(.morph) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+
+::view-transition-group(.pill) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-spring);
+}
+
+::view-transition-image-pair(.pill) {
+  animation: squash 380ms ease-in-out;
+}
+
+/* Directional page slides: links tag navigations as nav-forward or nav-back (see <Page>). */
+@keyframes slide {
+  from {
+    translate: var(--slide-offset);
+  }
+}
+
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back) {
+  animation:
+    150ms ease-in both fade-in reverse,
+    380ms var(--ease-out-expo) both slide reverse;
+}
+
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
+  animation:
+    220ms ease-out 120ms both fade-in,
+    380ms var(--ease-out-expo) both slide;
+}
+
+::view-transition-old(.nav-forward),
+::view-transition-new(.nav-back) {
+  --slide-offset: -48px;
+}
+
+::view-transition-new(.nav-forward),
+::view-transition-old(.nav-back) {
+  --slide-offset: 48px;
+}
+
+/* The header and bottom bar are the fixed reference while content slides. */
+::view-transition-group(site-header),
+::view-transition-group(bottom-nav) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-header),
+::view-transition-old(bottom-nav) {
+  display: none;
+}
+
+::view-transition-new(site-header),
+::view-transition-new(bottom-nav) {
+  animation: none;
+}
+
+/* Taps during a transition reach the live page. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* Squash and stretch: lands with a small bounce (results, drops). */
+@keyframes land {
+  0% {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.9);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(0) scale(1.08, 0.92);
+  }
+  75% {
+    transform: scale(0.97, 1.03);
+  }
+}
+
+@keyframes drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-140px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(0) scale(1.14, 0.8);
+  }
+  68% {
+    transform: translateY(-14px) scale(0.94, 1.07);
+  }
+  84% {
+    transform: scale(1.03, 0.97);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes grow-x {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* Anticipation: recoils before moving forward. */
+@keyframes nudge {
+  0%,
+  55%,
+  100% {
+    translate: 0;
+  }
+  65% {
+    translate: -3px;
+  }
+  80% {
+    translate: 6px;
+  }
+}
+
+@keyframes wiggle {
+  25% {
+    rotate: -2deg;
+  }
+  75% {
+    rotate: 2deg;
+  }
+}
+
+@utility animate-land {
+  animation: land 600ms var(--ease-out-expo) both;
+  transform-origin: 50% 100%;
+}
+
+@utility animate-drop {
+  animation: drop 950ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+  transform-origin: 50% 100%;
+}
+
+@utility animate-nudge {
+  animation: nudge 2.4s ease-in-out infinite;
+}
+
+/* Origin-aware bars: grow out of their start edge. */
+@utility grow-x {
+  transform-origin: left center;
+  animation: grow-x 700ms var(--ease-out-expo) both;
+}
+
+/* Fades and rises in as it scrolls into view where scroll-driven animations exist (Chrome, Safari 26+); otherwise static. */
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+/* Header gains a shadow once the page scrolls (scroll-driven; static elsewhere). */
+@keyframes lift-shadow {
+  to {
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
+  }
+}
+
+@utility scroll-shadow {
+  @supports (animation-timeline: scroll()) {
+    animation: lift-shadow linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 80px;
+  }
+}
+
+/* Landing demos: small looping illustrations of each feature (all aria-hidden). */
+@keyframes lp-kanban {
+  0%,
+  18% {
+    translate: 0 0;
+  }
+  30% {
+    translate: calc(100% + 0.375rem) 0;
+    scale: 1.06 0.9;
+  }
+  36%,
+  52% {
+    translate: calc(100% + 0.375rem) 0;
+    scale: 1;
+  }
+  64% {
+    translate: calc(200% + 0.75rem) 0;
+    scale: 1.06 0.9;
+  }
+  70%,
+  88% {
+    translate: calc(200% + 0.75rem) 0;
+    scale: 1;
+    opacity: 1;
+  }
+  96% {
+    opacity: 0;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 0;
+  }
+}
+
+@keyframes lp-grow {
+  0% {
+    scale: 0 1;
+  }
+  35%,
+  100% {
+    scale: 1 1;
+  }
+}
+
+@keyframes lp-reel {
+  0%,
+  20% {
+    translate: 0 0;
+  }
+  30%,
+  45% {
+    translate: 0 -25%;
+  }
+  55%,
+  70% {
+    translate: 0 -50%;
+  }
+  82%,
+  100% {
+    translate: 0 -75%;
+  }
+}
+
+@keyframes lp-theme {
+  0%,
+  25% {
+    background-color: #7fd1ff;
+    border-radius: 6px;
+  }
+  33%,
+  58% {
+    background-color: #ffb86b;
+    border-radius: 22px;
+  }
+  66%,
+  92% {
+    background-color: #c2461f;
+    border-radius: 2px;
+  }
+}
+
+@utility lp-roll-view {
+  animation: roll-up 1.4s var(--ease-out-expo) both;
+  counter-reset: num var(--num);
+  font-variant-numeric: tabular-nums;
+  &::after {
+    content: counter(num);
+  }
+  @supports (animation-timeline: view()) {
+    animation: roll-up linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 45%;
+  }
+}
+
+/* iOS Safari zooms into any field under 16px on focus. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* iOS Safari: no grey tap flash, no double-tap zoom delay on controls. */
+a,
+button,
+[role="button"],
+summary,
+label {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .lp-roll-view {
+    animation: none !important;
   }
 }

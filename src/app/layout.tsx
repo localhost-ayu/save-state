@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter, Instrument_Serif, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
+import { TouchActive } from "@/components/touch-active";
 import { ThemeStyle } from "@/features/appearance/components/theme-style";
 import { DEFAULT_THEME } from "@/features/appearance/theme";
 import { publicEnv } from "@/lib/env";
@@ -21,6 +22,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: DEFAULT_THEME.background.color,
+  // Lets env(safe-area-inset-*) report the notch and home bar on iOS.
+  viewportFit: "cover",
 };
 
 const fontVariables = [grotesk, mono, bricolage, serif, inter].map((font) => font.variable).join(" ");
@@ -30,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt-BR" className={`${fontVariables} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <ThemeStyle theme={DEFAULT_THEME} />
+        <TouchActive />
         {children}
         <SiteFooter />
       </body>

@@ -10,6 +10,7 @@ import { getEntryDetail } from "@/features/library/queries";
 import { PlaythroughSection } from "@/features/playthroughs/components/playthrough-section";
 import { ScreenshotSection } from "@/features/screenshots/components/screenshot-section";
 import { todayIso } from "@/lib/dates";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Jogo" };
 
@@ -35,10 +36,14 @@ async function GameDetail({ params }: PageProps<"/games/[id]">) {
         />
       </aside>
 
-      <div className="flex min-w-0 flex-col gap-5">
+      <div className="flex min-w-0 stagger flex-col gap-5">
         <Panel>
           <header className="flex flex-col gap-1">
-            <Link href="/library" className="font-label text-xs tracking-[0.08em] text-muted uppercase hover:text-text">
+            <Link
+              href="/library"
+              transitionTypes={["nav-back"]}
+              className="-ml-2 inline-flex min-h-11 items-center self-start rounded-control px-2 font-label text-xs tracking-[0.08em] text-muted uppercase hover:text-text"
+            >
               ← Memory Card
             </Link>
             <h1 className="font-display text-3xl font-bold">{game.title}</h1>
@@ -81,8 +86,10 @@ async function GameDetail({ params }: PageProps<"/games/[id]">) {
 
 export default function GamePage(props: PageProps<"/games/[id]">) {
   return (
-    <Suspense fallback={<p className="self-start rounded-control scrim px-3 py-2 text-page">Carregando…</p>}>
-      <GameDetail {...props} />
-    </Suspense>
+    <Page>
+      <Suspense fallback={<p className="self-start rounded-control scrim px-3 py-2 text-page">Carregando…</p>}>
+        <GameDetail {...props} />
+      </Suspense>
+    </Page>
   );
 }

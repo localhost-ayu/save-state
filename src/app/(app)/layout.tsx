@@ -40,9 +40,16 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={null}>
         <UserTheme />
       </Suspense>
-      <header className="sticky top-0 z-20 border-x-0 border-t-0 surface text-text">
+      <header
+        style={{ viewTransitionName: "site-header" }}
+        className="surface-layer sticky top-0 z-40 scroll-shadow border-x-0 border-t-0 pt-[env(safe-area-inset-top)] text-text"
+      >
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-3 px-4 sm:h-16 sm:gap-6">
-          <Link href="/library" aria-label="Save State, ir para a biblioteca" className="flex items-center gap-2.5">
+          <Link
+            href="/library"
+            aria-label="Save State, ir para a biblioteca"
+            className="flex min-h-11 press items-center gap-2.5 transition"
+          >
             <SaveIcon />
             <span className="hidden font-display text-lg font-bold sm:inline">Save State</span>
           </Link>
@@ -53,7 +60,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           </Suspense>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-[max(1rem,env(safe-area-inset-left))] py-6 sm:py-8">
+        {children}
+      </main>
       <BottomNav />
     </div>
   );
