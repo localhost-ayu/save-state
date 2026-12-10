@@ -33,6 +33,13 @@ A yearly recap that opens from December 1st to January 3rd (São Paulo time). In
 - **Top 5**: rating, then hours. You can pick and reorder your own; picks that no longer exist fall back to the default order.
 - The public version only exists for public profiles and never shows private reviews or journal entries.
 
+## Data export
+
+`GET /api/export?format=json|csv` downloads your own data, built on demand and never stored. Signed-out requests get a 401.
+
+- **JSON**: profile, theme, library, the catalog games you use, playthroughs, reviews, journal, screenshot metadata and Wrapped picks. Images are not embedded: `media.files` lists every Storage path with a signed URL that lasts 7 days (`media.expiresAt`).
+- **CSV**: one row per library entry with title, platform, status, rating, platinum, ownership, total hours and the start and end of the latest playthrough (by finish date, then start date). Dates keep their precision (`2025`, `2025-03`, `2025-03-14`). UTF-8 with BOM so Excel opens accents correctly; text cells starting with `=`, `+`, `-`, `@`, tab or carriage return get a leading `'` so spreadsheets never run them as formulas.
+
 ## Screenshots
 
 |                                   Kanban                                    |                                     Game page                                     |
