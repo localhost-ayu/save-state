@@ -2,7 +2,7 @@ export type StoryState = { index: number; paused: boolean };
 
 export type StoryAction = { type: "next" } | { type: "prev" } | { type: "go"; index: number } | { type: "toggle" };
 
-export function storyStep(state: StoryState, action: StoryAction, total: number): StoryState {
+export function storyStep<T extends StoryState>(state: T, action: StoryAction, total: number): T {
   const clamp = (index: number) => Math.min(Math.max(index, 0), total - 1);
   switch (action.type) {
     case "next":

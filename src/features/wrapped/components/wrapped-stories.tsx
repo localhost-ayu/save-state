@@ -3,8 +3,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useReducer, useRef, useState, type MouseEvent, type PointerEvent } from "react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useReducer, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { ThemeBackdrop } from "@/features/appearance/components/theme-style";
 import { cn } from "@/lib/cn";
 import type { Wrapped } from "../lib";
@@ -21,16 +20,30 @@ type Props = {
   owner?: boolean;
 };
 
-const INTERACTIVE = "a, button, input, select, textarea, label";
+type PlayerState = StoryState & { dir: 1 | -1; bump: number };
+type Press = { x: number; y: number; at: number; dragging: boolean };
+
+const INTERACTIVE = "a, button, input, select, textarea, label, [data-wrapped-scroll]";
 const HOLD_MS = 300;
 const SWIPE_PX = 40;
+const DRAG_START_PX = 8;
+const SPRING = "cubic-bezier(0.34, 1.56, 0.64, 1)";
 
 function inEditor(target: EventTarget | null, player: HTMLDialogElement | null) {
   const dialog = target instanceof Element ? target.closest("dialog") : null;
   return dialog !== null && dialog !== player;
 }
 
-function Icon({ path }: { path: string }) {
+function reducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** Past the first or last slide the drag resists more the further it goes, so it never runs away. */
+function resist(dx: number, width: number) {
+  return Math.sign(dx) * (1 - 1 / ((Math.abs(dx) * 0.55) / width + 1)) * width;
+}
+
+function Icon({ path, className = "size-5" }: { path: string; className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -40,7 +53,7 @@ function Icon({ path }: { path: string }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="size-5"
+      className={className}
     >
       <path d={path} />
     </svg>
@@ -48,24 +61,41 @@ function Icon({ path }: { path: string }) {
 }
 
 const controlClass =
-  "flex size-11 shrink-0 items-center justify-center rounded-control text-muted hover:bg-surface-raised hover:text-text disabled:opacity-40";
+  "wrapped-press flex size-11 shrink-0 items-center justify-center rounded-control text-text hover:bg-surface-raised";
+const frameHeight = "md:h-[min(52.75rem,calc(100dvh-3rem))]";
+const sideClass = cn(
+  "group wrapped-press flex items-center justify-center text-text disabled:opacity-35",
+  "max-md:pointer-events-none max-md:absolute max-md:top-1/2 max-md:z-10 max-md:-translate-y-1/2 max-md:opacity-0 max-md:focus-visible:pointer-events-auto max-md:focus-visible:opacity-100",
+  "md:w-30 md:shrink-0 md:rounded-card",
+  frameHeight,
+);
+const chipClass =
+  "flex size-14 items-center justify-center rounded-full border border-border bg-surface-solid transition-colors group-hover:border-border-strong";
 
 export function WrappedStories({ wrapped, profile, closeHref, closeLabel, owner = false }: Props) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [holding, setHolding] = useState(false);
-  const press = useRef<{ x: number; y: number; at: number } | null>(null);
+  const press = useRef<Press | null>(null);
   const player = useRef<HTMLDialogElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
 
   const slides = visibleSlides(wrapped);
   const [state, dispatch] = useReducer(
-    (current: StoryState, action: StoryAction) => storyStep(current, action, slides.length),
-    { index: 0, paused: false },
+    (current: PlayerState, action: StoryAction): PlayerState => {
+      const next = storyStep(current, action, slides.length);
+      if (next.index !== current.index) return { ...next, dir: next.index > current.index ? 1 : -1 };
+      if (action.type === "next" || action.type === "prev")
+        return { ...next, dir: action.type === "next" ? 1 : -1, bump: current.bump + 1 };
+      return next;
+    },
+    { index: 0, paused: false, dir: 1, bump: 0 },
   );
   const index = Math.min(state.index, slides.length - 1);
   const slide = slides[index];
   const isLast = index === slides.length - 1;
   const paused = state.paused || holding || editing;
+  const name = profile.displayName ?? profile.username;
 
   useEffect(() => {
     const dialog = player.current;
@@ -80,7 +110,7 @@ export function WrappedStories({ wrapped, profile, closeHref, closeLabel, owner 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       const target = event.target instanceof Element ? event.target : null;
-      if (inEditor(target, player.current) || target?.closest("input, select, textarea")) return;
+      if (inEditor(target, player.current) || target?.closest("input, select, textarea, [data-wrapped-scroll]")) return;
       if (event.key === "ArrowRight") dispatch({ type: "next" });
       else if (event.key === "ArrowLeft") dispatch({ type: "prev" });
       else if (event.key === " " && !target?.closest("a, button")) {
@@ -92,23 +122,50 @@ export function WrappedStories({ wrapped, profile, closeHref, closeLabel, owner 
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  function settle() {
+    const element = frame.current;
+    if (!element || !element.style.transform) return;
+    element.style.transition = `transform 450ms ${SPRING}`;
+    element.style.transform = "";
+  }
+
+  function release() {
+    setHolding(false);
+    settle();
+  }
+
   function onPointerDown(event: PointerEvent) {
     if (inEditor(event.target, player.current)) {
       press.current = null;
       return;
     }
-    press.current = { x: event.clientX, y: event.clientY, at: Date.now() };
+    const scrolling = event.target instanceof Element && event.target.closest("[data-wrapped-scroll]");
+    press.current = scrolling ? null : { x: event.clientX, y: event.clientY, at: Date.now(), dragging: false };
     setHolding(true);
   }
 
+  function onPointerMove(event: PointerEvent) {
+    const start = press.current;
+    const element = frame.current;
+    if (!start || !element || event.buttons === 0 || reducedMotion()) return;
+    const dx = event.clientX - start.x;
+    if (!start.dragging && (Math.abs(dx) < DRAG_START_PX || Math.abs(dx) < Math.abs(event.clientY - start.y))) return;
+    start.dragging = true;
+    const atEdge = (index === 0 && dx > 0) || (isLast && dx < 0);
+    element.style.transition = "none";
+    element.style.transform = `translateX(${atEdge ? resist(dx, element.offsetWidth) : dx}px)`;
+  }
+
   function onPointerUp(event: PointerEvent) {
-    setHolding(false);
+    release();
     const start = press.current;
     if (!start) return;
     const dx = event.clientX - start.x;
     if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(event.clientY - start.y)) {
       press.current = null;
       dispatch({ type: dx < 0 ? "next" : "prev" });
+    } else if (start.dragging) {
+      press.current = null;
     }
   }
 
@@ -122,32 +179,91 @@ export function WrappedStories({ wrapped, profile, closeHref, closeLabel, owner 
     )
       return;
     const rect = event.currentTarget.getBoundingClientRect();
-    dispatch({ type: event.clientX - rect.left < rect.width / 3 ? "prev" : "next" });
+    dispatch({ type: event.clientX - rect.left < rect.width * 0.35 ? "prev" : "next" });
   }
 
   return (
     <dialog
       ref={player}
       aria-roledescription="stories"
-      aria-label={`Retrospectiva ${wrapped.year} de ${profile.displayName ?? profile.username}`}
+      aria-label={`Retrospectiva ${wrapped.year} de ${name}`}
       data-wrapped-paused={paused ? "" : undefined}
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;
         event.preventDefault();
         router.push(closeHref);
       }}
-      className="m-0 size-full max-h-none max-w-none justify-center border-0 bg-background p-0 backdrop:bg-background open:flex sm:py-6"
+      className="m-0 size-full max-h-none max-w-none items-center justify-center gap-2 overflow-hidden border-0 bg-background p-0 text-page backdrop:bg-background open:flex sm:py-6"
     >
       <ThemeBackdrop theme={profile.theme} />
-      <div className="flex h-dvh w-full max-w-md flex-col gap-2 surface p-3 text-text sm:h-full sm:rounded-card">
+
+      <nav aria-label="Slides do Wrapped" className="mr-6 hidden w-65 flex-col gap-1 rounded-card scrim p-3 xl:flex">
+        <p className="mb-4 flex items-center gap-2.5 font-display text-[22px] leading-none font-bold">
+          <Icon
+            path="M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 3v5h7V3M7 21v-7h10v7"
+            className="size-7"
+          />
+          Wrapped {wrapped.year}
+        </p>
+        {slides.map((item, position) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-current={position === index ? "step" : undefined}
+            onClick={() => dispatch({ type: "go", index: position })}
+            className={cn(
+              "flex min-h-11 items-center gap-3 rounded-control border px-3.5 text-left text-[15px] font-medium",
+              position === index
+                ? "border-border bg-surface-solid text-text"
+                : "border-transparent hover:border-border",
+            )}
+          >
+            <span className="font-label text-[11px] font-semibold opacity-75">
+              {String(position + 1).padStart(2, "0")}
+            </span>
+            {item.label}
+          </button>
+        ))}
+        <p className="mt-4 text-[13px] leading-normal text-page-muted">
+          Use ← → ou clique nas laterais do story. Esc fecha.
+        </p>
+      </nav>
+
+      <button
+        type="button"
+        onClick={() => dispatch({ type: "prev" })}
+        disabled={index === 0}
+        aria-label="Slide anterior"
+        className={cn(sideClass, "max-md:left-2")}
+      >
+        <span className={chipClass}>
+          <Icon path="M15 6l-6 6 6 6" className="size-[22px]" />
+        </span>
+      </button>
+
+      <div
+        ref={frame}
+        style={state.bump > 0 ? ({ "--wrapped-band": `${state.dir * -34}px` } as CSSProperties) : undefined}
+        className={cn(
+          "flex h-dvh w-full flex-col gap-2 overflow-hidden surface px-4 pt-3 text-text sm:h-full sm:max-w-[24.375rem] sm:rounded-card md:shrink-0 md:shadow-[0_30px_80px_rgb(0_0_0/0.45)]",
+          frameHeight,
+          state.bump > 0 &&
+            (state.bump % 2
+              ? "animate-[wrapped-band-a_500ms_cubic-bezier(0.34,1.56,0.64,1)]"
+              : "animate-[wrapped-band-b_500ms_cubic-bezier(0.34,1.56,0.64,1)]"),
+          "motion-reduce:animate-none",
+        )}
+      >
         <ol aria-hidden="true" className="flex gap-1">
           {slides.map((item, position) => (
-            <li key={item.id} className="h-1 flex-1 overflow-hidden rounded-pill bg-border-strong">
+            <li key={item.id} className="h-[3px] flex-1 overflow-hidden rounded-full bg-border-strong">
               <span
                 className={cn(
-                  "block h-full origin-left bg-text",
+                  "block h-full origin-left",
+                  position < index && "bg-text",
                   position > index && "scale-x-0",
-                  position === index && "animate-[wrapped-grow_linear_forwards] motion-reduce:animate-none",
+                  position === index &&
+                    "animate-[wrapped-grow_linear_forwards] bg-accent-text motion-reduce:animate-none",
                 )}
                 style={position === index ? { animationDuration: `${item.duration}ms` } : undefined}
                 onAnimationEnd={position === index && !isLast ? () => dispatch({ type: "next" }) : undefined}
@@ -156,11 +272,10 @@ export function WrappedStories({ wrapped, profile, closeHref, closeLabel, owner 
           ))}
         </ol>
 
-        <div className="flex items-center gap-2">
-          <Avatar profile={profile} className="size-8 text-sm" />
-          <span className="min-w-0 flex-1 truncate text-sm">
-            <span className="font-semibold">@{profile.username}</span>
-            <span className="text-muted"> · Retrospectiva {wrapped.year}</span>
+        <div className="flex items-center gap-2.5">
+          <Avatar profile={profile} className="size-7 text-[11px]" />
+          <span className="min-w-0 flex-1 truncate font-label text-[11px] font-semibold tracking-[0.08em] uppercase">
+            Save State · Wrapped {wrapped.year}
           </span>
           <button
             type="button"
@@ -171,7 +286,7 @@ export function WrappedStories({ wrapped, profile, closeHref, closeLabel, owner 
           >
             <Icon path={state.paused ? "M7 5v14l12-7z" : "M8 5v14M16 5v14"} />
           </button>
-          <Link href={closeHref} aria-label={closeLabel} className={controlClass}>
+          <Link href={closeHref} aria-label={closeLabel} className={cn(controlClass, "-mr-2")}>
             <Icon path="M6 6l12 12M18 6 6 18" />
           </Link>
         </div>
@@ -182,32 +297,39 @@ export function WrappedStories({ wrapped, profile, closeHref, closeLabel, owner 
 
         <div
           onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          onPointerCancel={() => setHolding(false)}
-          onPointerLeave={() => setHolding(false)}
+          onPointerCancel={release}
+          onPointerLeave={release}
           onClick={onClick}
           onContextMenu={(event) => event.preventDefault()}
-          className="flex min-h-0 flex-1 touch-pan-y overflow-y-auto select-none [-webkit-touch-callout:none]"
+          className="-mx-4 flex min-h-0 flex-1 touch-pan-y overflow-y-auto select-none [-webkit-touch-callout:none]"
         >
           <section
             key={slide.id}
             aria-roledescription="slide"
             aria-label={`${index + 1} de ${slides.length}: ${slide.label}`}
-            className="flex min-h-full w-full animate-[wrapped-enter_350ms_ease-out] flex-col px-1 py-2 motion-reduce:animate-none"
+            style={{ "--wrapped-dx": `${state.dir * 28}px` } as CSSProperties}
+            className="flex min-h-full w-full flex-col px-6 pt-6 pb-7"
           >
             <slide.Content
               wrapped={wrapped}
               profile={profile}
               linkGames={owner}
+              paused={paused}
               topFiveAction={owner && <TopFiveEditor wrapped={wrapped} onOpenChange={setEditing} />}
               closing={
-                <div className="flex flex-wrap gap-2">
-                  <Button variant="secondary" onClick={() => dispatch({ type: "go", index: 0 })}>
+                <div className="flex gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => dispatch({ type: "go", index: 0 })}
+                    className="wrapped-press min-h-12 flex-1 rounded-card border border-border bg-surface-solid px-3 text-sm font-semibold"
+                  >
                     Ver de novo
-                  </Button>
+                  </button>
                   <Link
                     href={closeHref}
-                    className="inline-flex min-h-11 items-center rounded-control bg-accent-fill px-4 text-sm font-medium text-accent-fill-contrast hover:opacity-90"
+                    className="wrapped-press flex min-h-12 flex-1 items-center justify-center rounded-card border border-border bg-surface-solid px-3 text-center text-sm font-semibold"
                   >
                     {closeLabel}
                   </Link>
@@ -216,30 +338,25 @@ export function WrappedStories({ wrapped, profile, closeHref, closeLabel, owner 
             />
           </section>
         </div>
+      </div>
 
-        <div className="flex items-center justify-between">
-          <button
-            type="button"
-            onClick={() => dispatch({ type: "prev" })}
-            disabled={index === 0}
-            aria-label="Slide anterior"
-            className={controlClass}
-          >
-            <Icon path="M15 6l-6 6 6 6" />
-          </button>
-          <span aria-hidden="true" className="font-label text-xs text-muted">
-            {index + 1} / {slides.length}
-          </span>
-          <button
-            type="button"
-            onClick={() => dispatch({ type: "next" })}
-            disabled={isLast}
-            aria-label="Próximo slide"
-            className={controlClass}
-          >
-            <Icon path="M9 6l6 6-6 6" />
-          </button>
-        </div>
+      <button
+        type="button"
+        onClick={() => dispatch({ type: "next" })}
+        disabled={isLast}
+        aria-label="Próximo slide"
+        className={cn(sideClass, "max-md:right-2")}
+      >
+        <span className={chipClass}>
+          <Icon path="M9 6l6 6-6 6" className="size-[22px]" />
+        </span>
+      </button>
+
+      <div aria-hidden="true" className="ml-6 hidden w-65 flex-col gap-3 rounded-card scrim p-3 xl:flex">
+        <p className="font-label text-[11px] font-semibold tracking-[0.1em] text-page-muted uppercase">
+          Slide {index + 1} de {slides.length}
+        </p>
+        <p className="font-display text-[28px] leading-[1.1] font-bold">{slide.label}</p>
       </div>
     </dialog>
   );
