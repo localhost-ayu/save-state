@@ -36,9 +36,11 @@ function EditorForm({ wrapped, onDone }: { wrapped: Wrapped; onDone: () => void 
   }
 
   function changeCover(next: CoverPreference) {
+    const previous = cover;
     setCover(next);
     startTransition(async () => {
       const result = await setWrappedCover(next);
+      if (!result.ok) setCover(previous);
       setMessage(result.ok ? "Capas atualizadas." : result.error);
     });
   }
