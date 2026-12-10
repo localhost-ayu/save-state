@@ -32,6 +32,7 @@ Um resumo do ano que abre de 1º de dezembro a 3 de janeiro (horário de São Pa
 - **Finalizados**: uma jornada concluída que terminou no ano, ou o jogo marcado como Finalizado sem jornada concluída com data, cujo status mudou no ano. Platinas contam quando o jogo também foi finalizado no ano.
 - **Top 5**: nota, depois horas. Você pode escolher e reordenar os seus; escolhas que não existem mais voltam para a ordem padrão.
 - A versão pública só existe para perfis públicos e nunca mostra reviews ou registros do diário privados.
+- **Movimento**: os slides acompanham o arraste, os números rolam e a linha do tempo dos meses anda sozinha. Com movimento reduzido ligado, os slides só aparecem com fade, os números já mostram o valor final e a linha do tempo abre no mês com mais horas e só muda quando você toca num mês.
 
 ## Prints
 

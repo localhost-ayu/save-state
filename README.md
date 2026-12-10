@@ -33,6 +33,7 @@ A yearly recap that opens from December 1st to January 3rd (São Paulo time). In
 - **Top 5**: rating, then hours. You can pick and reorder your own; picks that no longer exist fall back to the default order.
 - The public version only exists for public profiles and never shows private reviews or journal entries.
 - **Stories**: `/wrapped` opens the year in full-screen slides. Tap the sides, swipe or use the arrow keys to move, hold or press the pause button to stop. Public profiles also get `/u/<username>/wrapped/<year>`, linked from the profile while the recap is open. Run `WRAPPED_PREVIEW=1 npm run dev` to open it outside the window.
+- **Motion**: slides follow the drag, numbers roll and the month timeline plays on its own. With reduced motion turned on, slides only fade, numbers show their final value and the timeline opens on the busiest month and changes only when you tap a month.
 
 ## Screenshots
 
