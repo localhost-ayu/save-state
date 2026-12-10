@@ -11,13 +11,14 @@ export async function addJournalEntry(input: JournalEntryInput): Promise<ActionR
   const parsed = journalEntrySchema.safeParse(input);
   if (!parsed.success) return validationError(parsed.error);
 
-  const { libraryEntryId, entryDate, title, body, isPrivate } = parsed.data;
+  const { libraryEntryId, entryDate, title, body, content, isPrivate } = parsed.data;
   const supabase = await createClient();
   const { error } = await supabase.from("journal_entries").insert({
     library_entry_id: libraryEntryId,
     entry_date: entryDate,
     title: title || null,
     body,
+    content,
     is_private: isPrivate,
   });
   if (error) return fail(error.message);
