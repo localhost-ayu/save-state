@@ -38,6 +38,27 @@ Tools like Backloggd and MyAnimeList are great for cataloguing, but they look th
   <img src=".github/screenshots/mobile-profile.webp" alt="Public profile on mobile" width="260" />
 </p>
 
+## Importing from CSV
+
+Bring a library from a spreadsheet or another tracker. Upload a CSV, review every row (IGDB match, suggested status, problems found) and pick which ones to import. Running the same file again does not create duplicates.
+
+```csv
+title,platform,status,rating,platinum,ownership,started_on,finished_on,hours,review
+Hollow Knight,Switch,completed,9.5,yes,digital,2024-02-01,2024-03,42,"Hard, but fair."
+Hades,PC,playing,,,digital|subscription,10/05/2025,,12.5,
+Pokémon Red,Game Boy,backlog,,,physical,,,,
+```
+
+- **Columns**: only `title` is required; order does not matter and unknown columns are ignored. Portuguese headers work too (`titulo`, `plataforma`, `nota`, `platina`, `posse`, `data_inicio`, `data_fim`, `horas`).
+- **File**: up to 1 MB and 2000 rows, UTF-8 or the Windows encoding spreadsheets use, separated by commas, semicolons or tabs.
+- **Status**: `backlog`, `playing`, `paused`, `shelved`, `dropped`, `completed`, the Portuguese labels, or common synonyms (`finished`, `zerado`, `quero jogar`, `on hold`...). When blank, it is suggested from the dates: finish date means completed, start date means playing, otherwise backlog.
+- **Rating**: 0 to 10 in steps of 0.5 (`8,5` works). Fractions are scaled, so `4.5/5` becomes 9.
+- **Dates**: `2024-03-10`, `10/03/2024`, or just the month (`2024-03`, `03/2024`) or year (`2024`) when you do not remember the day.
+- **Hours**: `12`, `12,5`, `12h` or `12:30`. Dates and hours become a playthrough.
+- **Platinum**: `yes`/`sim`/`x`/`1` or blank. **Ownership**: `physical`, `digital`, `borrowed`, `alternative`, `subscription` (or their Portuguese names), several separated by `|`.
+- **Duplicates**: a row is skipped when the game is already in your library, by IGDB game or, for manual entries, by title and platform (ignoring case, accents and punctuation). Repeated rows in the same file count once.
+- **From Backloggd**: copy your list into this template.
+
 ## Polishing for v1
 
 What is left before the first public release:
