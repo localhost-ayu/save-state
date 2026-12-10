@@ -32,6 +32,7 @@ A yearly recap that opens from December 1st to January 3rd (São Paulo time). In
 - **Finished**: a completed playthrough ended in the year, or the game is marked Finished without a dated completed playthrough and its status changed in the year. Platinums count when the game was also finished in the year.
 - **Top 5**: rating, then hours. You can pick and reorder your own; picks that no longer exist fall back to the default order.
 - The public version only exists for public profiles and never shows private reviews or journal entries.
+- **Stories**: `/wrapped` opens the year in full-screen slides. Tap the sides, swipe or use the arrow keys to move, hold or press the pause button to stop. Public profiles also get `/u/<username>/wrapped/<year>`, linked from the profile while the recap is open. Run `WRAPPED_PREVIEW=1 npm run dev` to open it outside the window.
 
 ## Screenshots
 
