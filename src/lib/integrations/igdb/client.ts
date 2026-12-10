@@ -5,6 +5,8 @@ import { igdbCredentials } from "@/lib/env.server";
 const TOKEN_URL = "https://id.twitch.tv/oauth2/token";
 const API_URL = "https://api.igdb.com/v4";
 const TOKEN_REFRESH_MARGIN_MS = 60_000;
+const RATE_LIMIT_RETRIES = 3;
+const RATE_LIMIT_WAIT_MS = 1000;
 
 const tokenSchema = z.object({ access_token: z.string(), expires_in: z.number() });
 
@@ -57,17 +59,23 @@ async function getAccessToken() {
 }
 
 async function query<T>(endpoint: string, body: string, schema: z.ZodType<T>): Promise<T> {
-  const response = await fetch(`${API_URL}/${endpoint}`, {
-    method: "POST",
-    headers: {
-      "Client-ID": igdbCredentials().clientId,
-      Authorization: `Bearer ${await getAccessToken()}`,
-      "Content-Type": "text/plain",
-    },
-    body,
-  });
-  if (!response.ok) throw new Error(`IGDB ${endpoint} failed: ${response.status}`);
-  return schema.parse(await response.json());
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(`${API_URL}/${endpoint}`, {
+      method: "POST",
+      headers: {
+        "Client-ID": igdbCredentials().clientId,
+        Authorization: `Bearer ${await getAccessToken()}`,
+        "Content-Type": "text/plain",
+      },
+      body,
+    });
+    if (response.status === 429 && attempt < RATE_LIMIT_RETRIES) {
+      await new Promise((resolve) => setTimeout(resolve, RATE_LIMIT_WAIT_MS));
+      continue;
+    }
+    if (!response.ok) throw new Error(`IGDB ${endpoint} failed: ${response.status}`);
+    return schema.parse(await response.json());
+  }
 }
 
 export function coverUrl(imageId: string, size: "cover_big" | "720p" | "1080p" = "cover_big") {
