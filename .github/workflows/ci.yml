@@ -42,9 +42,7 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: ${{ steps.versions.outputs.supabase }}
-      - run: supabase start
-        env:
-          SUPABASE_AUTH_RATE_LIMIT_EMAIL_SENT: 1000
+      - run: supabase start -x studio,imgproxy,vector,logflare,edge-runtime,postgres-meta
       - name: Export local Supabase env
         run: |
           eval "$(supabase status -o env)"
