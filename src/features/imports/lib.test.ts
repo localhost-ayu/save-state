@@ -153,6 +153,15 @@ describe("playthroughFromRow", () => {
     });
   });
 
+  it("skips finished games that only have a start date", () => {
+    expect(playthroughFromRow(row({ status: "completed", startedOn: "2024-01-01" }))).toBeNull();
+    expect(playthroughFromRow(row({ status: "dropped", startedOn: "2024-01-01" }))).toBeNull();
+    expect(playthroughFromRow(row({ status: "paused", startedOn: "2024-01-01" }))).toMatchObject({ outcome: null });
+    expect(playthroughFromRow(row({ status: "completed", startedOn: "2024-01-01", hours: 5 }))).toMatchObject({
+      hours: 5,
+    });
+  });
+
   it("keeps hours-only runs open", () => {
     expect(playthroughFromRow(row({ status: "playing", hours: 3 }))).toMatchObject({ outcome: null, hours: 3 });
   });

@@ -72,7 +72,9 @@ export function buildPreview(
 
 export function playthroughFromRow(row: ImportRow) {
   if (!row.startedOn && !row.finishedOn && row.hours === null) return null;
-  const closed = row.finishedOn && (row.status === "completed" || row.status === "dropped");
+  const ended = row.status === "completed" || row.status === "dropped";
+  if (ended && !row.finishedOn && row.hours === null) return null;
+  const closed = ended && row.finishedOn;
   return {
     started_on: row.startedOn,
     started_precision: row.startedPrecision,
