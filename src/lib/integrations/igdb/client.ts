@@ -105,3 +105,40 @@ export async function getGameById(igdbId: number): Promise<IgdbGame | null> {
   const [result] = await query("games", `${GAME_FIELDS} where id = ${igdbId};`, z.array(gameSchema));
   return result ? toGame(result) : null;
 }
+
+const MULTIQUERY_MAX = 10;
+const IDS_PER_QUERY = 500;
+
+export async function searchGamesMany(terms: string[], limit = 10): Promise<IgdbGame[][]> {
+  const results: IgdbGame[][] = [];
+  for (let start = 0; start < terms.length; start += MULTIQUERY_MAX) {
+    const chunk = terms.slice(start, start + MULTIQUERY_MAX);
+    const body = chunk
+      .map(
+        (term, index) => `query games "${index}" { search "${escapeSearch(term)}"; ${GAME_FIELDS} limit ${limit}; };`,
+      )
+      .join("\n");
+    const response = await query(
+      "multiquery",
+      body,
+      z.array(z.object({ name: z.string(), result: z.array(gameSchema) })),
+    );
+    const byName = new Map(response.map((item) => [item.name, item.result.map(toGame)]));
+    results.push(...chunk.map((_, index) => byName.get(String(index)) ?? []));
+  }
+  return results;
+}
+
+export async function getGamesByIds(igdbIds: number[]): Promise<IgdbGame[]> {
+  const games: IgdbGame[] = [];
+  for (let start = 0; start < igdbIds.length; start += IDS_PER_QUERY) {
+    const chunk = igdbIds.slice(start, start + IDS_PER_QUERY);
+    const result = await query(
+      "games",
+      `${GAME_FIELDS} where id = (${chunk.join(",")}); limit ${IDS_PER_QUERY};`,
+      z.array(gameSchema),
+    );
+    games.push(...result.map(toGame));
+  }
+  return games;
+}
