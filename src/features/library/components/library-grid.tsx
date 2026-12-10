@@ -17,6 +17,7 @@ export function LibraryGrid({ page, status, search }: Props) {
   const [error, setError] = useState<string | null>(null);
   const loadingRef = useRef(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const endRef = useRef<HTMLParagraphElement>(null);
 
   if (page !== initial) {
     setInitial(page);
@@ -27,6 +28,7 @@ export function LibraryGrid({ page, status, search }: Props) {
 
   async function loadMore() {
     if (!cursor || loadingRef.current) return;
+    const hadFocus = sentinelRef.current?.contains(document.activeElement) ?? false;
     loadingRef.current = true;
     setLoading(true);
     setError(null);
@@ -42,6 +44,7 @@ export function LibraryGrid({ page, status, search }: Props) {
       return [...current, ...result.data.entries.filter((entry) => !seen.has(entry.id))];
     });
     setCursor(result.data.nextCursor);
+    if (hadFocus && !result.data.nextCursor) requestAnimationFrame(() => endRef.current?.focus());
   }
 
   const onVisible = useEffectEvent(() => void loadMore());
@@ -67,6 +70,11 @@ export function LibraryGrid({ page, status, search }: Props) {
         <p role="status" className={error ? "rounded-control scrim px-3 py-2 text-sm text-page" : "sr-only"}>
           {error ?? (loading ? "Carregando mais jogos…" : "")}
         </p>
+        {!cursor && entries.length > page.entries.length && (
+          <p ref={endRef} tabIndex={-1} className="rounded-control scrim px-3 py-2 text-sm text-page-muted">
+            Todos os jogos carregados
+          </p>
+        )}
         {cursor && (
           <Button variant="secondary" onClick={loadMore} aria-busy={loading}>
             {error ? "Tentar de novo" : loading ? "Carregando…" : "Carregar mais"}
