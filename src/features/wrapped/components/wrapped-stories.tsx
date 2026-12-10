@@ -21,8 +21,13 @@ type Props = {
   owner?: boolean;
 };
 
-const INTERACTIVE = "a, button, input, select, textarea, label, dialog";
+const INTERACTIVE = "a, button, input, select, textarea, label";
 const HOLD_MS = 300;
+
+function inEditor(target: EventTarget | null, player: HTMLDialogElement | null) {
+  const dialog = target instanceof Element ? target.closest("dialog") : null;
+  return dialog !== null && dialog !== player;
+}
 const SWIPE_PX = 40;
 
 function Icon({ path }: { path: string }) {
@@ -50,6 +55,7 @@ export function WrappedStories({ wrapped, profile, closeHref, closeLabel, owner 
   const [editing, setEditing] = useState(false);
   const [holding, setHolding] = useState(false);
   const press = useRef<{ x: number; y: number; at: number } | null>(null);
+  const player = useRef<HTMLDialogElement>(null);
 
   const slides = visibleSlides(wrapped);
   const [state, dispatch] = useReducer(
@@ -62,12 +68,21 @@ export function WrappedStories({ wrapped, profile, closeHref, closeLabel, owner 
   const paused = state.paused || holding || editing;
 
   useEffect(() => {
+    const dialog = player.current;
+    if (dialog && !dialog.open) dialog.showModal();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = overflow;
+    };
+  }, []);
+
+  useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       const target = event.target instanceof Element ? event.target : null;
-      if (target?.closest("dialog, input, select, textarea")) return;
+      if (inEditor(target, player.current) || target?.closest("input, select, textarea")) return;
       if (event.key === "ArrowRight") dispatch({ type: "next" });
       else if (event.key === "ArrowLeft") dispatch({ type: "prev" });
-      else if (event.key === "Escape") router.push(closeHref);
       else if (event.key === " " && !target?.closest("a, button")) {
         event.preventDefault();
         dispatch({ type: "toggle" });
@@ -75,7 +90,7 @@ export function WrappedStories({ wrapped, profile, closeHref, closeLabel, owner 
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [router, closeHref]);
+  }, []);
 
   function onPointerDown(event: PointerEvent) {
     press.current = { x: event.clientX, y: event.clientY, at: Date.now() };
@@ -97,18 +112,27 @@ export function WrappedStories({ wrapped, profile, closeHref, closeLabel, owner 
     const start = press.current;
     press.current = null;
     if (!start || Date.now() - start.at > HOLD_MS) return;
-    if (event.target instanceof Element && event.target.closest(INTERACTIVE)) return;
+    if (
+      inEditor(event.target, player.current) ||
+      (event.target instanceof Element && event.target.closest(INTERACTIVE))
+    )
+      return;
     const rect = event.currentTarget.getBoundingClientRect();
     dispatch({ type: event.clientX - rect.left < rect.width / 3 ? "prev" : "next" });
   }
 
   return (
-    <div
-      role="region"
+    <dialog
+      ref={player}
       aria-roledescription="stories"
       aria-label={`Retrospectiva ${wrapped.year} de ${profile.displayName ?? profile.username}`}
       data-wrapped-paused={paused ? "" : undefined}
-      className="fixed inset-0 z-40 flex justify-center bg-background sm:py-6"
+      onCancel={(event) => {
+        if (event.target !== event.currentTarget) return;
+        event.preventDefault();
+        router.push(closeHref);
+      }}
+      className="m-0 size-full max-h-none max-w-none justify-center border-0 bg-background p-0 backdrop:bg-background open:flex sm:py-6"
     >
       <ThemeBackdrop theme={profile.theme} />
       <div className="flex h-dvh w-full max-w-md flex-col gap-2 surface p-3 text-text sm:h-full sm:rounded-card">
@@ -213,6 +237,6 @@ export function WrappedStories({ wrapped, profile, closeHref, closeLabel, owner 
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
