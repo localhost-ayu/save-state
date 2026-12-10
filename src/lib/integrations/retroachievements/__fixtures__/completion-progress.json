@@ -1,0 +1,71 @@
+{
+  "Count": 5,
+  "Total": 5,
+  "Results": [
+    {
+      "GameID": 20246,
+      "Title": "~Hack~ Knuckles the Echidna in Sonic the Hedgehog",
+      "ImageIcon": "/Images/074560.png",
+      "ConsoleID": 1,
+      "ConsoleName": "Mega Drive / Genesis",
+      "MaxPossible": 0,
+      "NumAwarded": 0,
+      "NumAwardedHardcore": 0,
+      "MostRecentAwardedDate": "2023-10-27T02:52:34+00:00",
+      "HighestAwardKind": "beaten-hardcore",
+      "HighestAwardDate": "2023-10-27T02:52:34+00:00"
+    },
+    {
+      "GameID": 355,
+      "Title": "Legend of Zelda, The: A Link to the Past",
+      "ImageIcon": "/Images/085573.png",
+      "ConsoleID": 3,
+      "ConsoleName": "SNES/Super Famicom",
+      "MaxPossible": 78,
+      "NumAwarded": 78,
+      "NumAwardedHardcore": 78,
+      "MostRecentAwardedDate": "2023-09-12T23:10:05+00:00",
+      "HighestAwardKind": "mastered",
+      "HighestAwardDate": "2023-09-12T23:10:05+00:00"
+    },
+    {
+      "GameID": 1,
+      "Title": "Sonic the Hedgehog",
+      "ImageIcon": "/Images/085542.png",
+      "ConsoleID": 1,
+      "ConsoleName": "Mega Drive / Genesis",
+      "MaxPossible": 23,
+      "NumAwarded": 23,
+      "NumAwardedHardcore": 0,
+      "MostRecentAwardedDate": "2023-08-01T18:00:00+00:00",
+      "HighestAwardKind": "completed",
+      "HighestAwardDate": "2023-08-01T18:00:00+00:00"
+    },
+    {
+      "GameID": 11240,
+      "Title": "Pokemon Emerald Version",
+      "ImageIcon": "/Images/066476.png",
+      "ConsoleID": 5,
+      "ConsoleName": "Game Boy Advance",
+      "MaxPossible": 120,
+      "NumAwarded": 34,
+      "NumAwardedHardcore": 34,
+      "MostRecentAwardedDate": "2023-07-04T12:30:00+00:00",
+      "HighestAwardKind": null,
+      "HighestAwardDate": null
+    },
+    {
+      "GameID": 2687,
+      "Title": "Chrono Trigger",
+      "ImageIcon": "/Images/063390.png",
+      "ConsoleID": 3,
+      "ConsoleName": "SNES/Super Famicom",
+      "MaxPossible": 77,
+      "NumAwarded": 40,
+      "NumAwardedHardcore": 0,
+      "MostRecentAwardedDate": "2023-05-20T09:15:00+00:00",
+      "HighestAwardKind": "beaten-softcore",
+      "HighestAwardDate": "2023-05-20T09:15:00+00:00"
+    }
+  ]
+}
