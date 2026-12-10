@@ -245,7 +245,7 @@ export function aggregateWrapped({ year, entries, picks, cover, visibility, toda
     highestRated,
     firstFinished: finished[0] ?? null,
     lastFinished: finished[finished.length - 1] ?? null,
-    played,
+    played: visibility === "public" ? [] : played,
     finished,
     reviews,
     topFive: top.games,

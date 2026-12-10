@@ -19,7 +19,7 @@ async function PublicWrapped({ params }: PageProps<"/u/[username]/wrapped/[year]
 
   const { profile } = data;
   const profileHref = `/u/${profile.username}` as Route;
-  const wrapped = { ...data.wrapped, played: [] };
+  const { wrapped } = data;
 
   return (
     <>
