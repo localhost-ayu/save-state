@@ -16,5 +16,3 @@ test("deletes the account and signs out", async ({ page }) => {
   await page.goto("/library");
   await expect(page).toHaveURL(/\/login\?next=%2Flibrary$/);
 });
-
-test.fixme("exports the account data", async () => {});

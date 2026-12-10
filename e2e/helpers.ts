@@ -3,33 +3,25 @@ import { expect, type Page } from "@playwright/test";
 
 const MAIL_URL = process.env.SUPABASE_MAIL_URL ?? "http://127.0.0.1:54324";
 
-async function getJson(path: string) {
-  const response = await fetch(`${MAIL_URL}${path}`);
-  return response.ok ? response.json() : undefined;
-}
-
-// Supabase CLI ships Mailpit in newer releases and Inbucket in older ones.
 async function latestEmailHtml(email: string): Promise<string | undefined> {
-  const mailpit = await getJson(`/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`);
-  if (mailpit) {
-    const [latest] = mailpit.messages;
-    return latest && (await getJson(`/api/v1/message/${latest.ID}`)).HTML;
-  }
-
-  const mailbox = email.split("@")[0];
-  const messages = (await getJson(`/api/v1/mailbox/${mailbox}`)) ?? [];
-  const latest = messages.at(-1);
-  return latest && (await getJson(`/api/v1/mailbox/${mailbox}/${latest.id}`)).body.html;
+  const search = await fetch(`${MAIL_URL}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`);
+  const [latest] = (await search.json()).messages;
+  if (!latest) return undefined;
+  const message = await fetch(`${MAIL_URL}/api/v1/message/${latest.ID}`);
+  return (await message.json()).HTML;
 }
 
 async function magicLink(email: string) {
   let link: string | undefined;
   await expect
-    .poll(async () => {
-      const html = await latestEmailHtml(email);
-      link = html?.match(/href="([^"]*\/auth\/v1\/verify[^"]*)"/)?.[1].replaceAll("&amp;", "&");
-      return link;
-    })
+    .poll(
+      async () => {
+        const html = await latestEmailHtml(email);
+        link = html?.match(/href="([^"]*\/auth\/v1\/verify[^"]*)"/)?.[1].replaceAll("&amp;", "&");
+        return link;
+      },
+      { timeout: 15_000 },
+    )
     .toBeTruthy();
   return link!;
 }
