@@ -60,6 +60,17 @@ Pokémon Red;Game Boy;Backlog;;;mídia física;;;;
 - **Duplicados**: a linha é ignorada quando o jogo já está na biblioteca, pelo jogo do IGDB ou, nos manuais, por título e plataforma (sem diferenciar maiúsculas, acentos e pontuação). Linhas repetidas no mesmo arquivo contam uma vez.
 - **Vindo do Backloggd**: copie sua lista para este modelo.
 
+## Importar da Steam
+
+Cole o link do seu perfil da Steam (`steamcommunity.com/id/<nome>` ou `/profiles/<id>`), o nome personalizado ou o SteamID64, revise a prévia e confirme.
+
+- **Perfil público**: o perfil e os "Detalhes de jogos" precisam estar públicos nas configurações de privacidade da Steam; senão, a lista volta vazia.
+- **Casamento**: cada jogo é ligado ao IGDB pelo app id da Steam; quando o IGDB não tem esse vínculo, entra a busca por título da importação de CSV.
+- **Status**: sugerido pelo tempo de jogo: jogado nas últimas duas semanas vira Jogando, jogado antes vira Pausado, nunca jogado vira Backlog. Dá para trocar antes de confirmar.
+- **Horas**: o tempo da Steam fica separado das suas jornadas, então nunca sobrescreve as horas que você digitou.
+- **Sincronizar de novo**: atualiza só as horas da Steam dos jogos já importados (ou que já estão na biblioteca pelo IGDB) e lista os jogos novos para importar.
+- **Duplicados**: as mesmas regras da importação de CSV, mais o app id da Steam.
+
 ## Refinos para a v1
 
 O que falta antes da primeira versão pública:
@@ -86,8 +97,9 @@ Preencha o `.env.local`:
 | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys, ou a saída de `npm run db:start`               |
 | `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET`                                                    | Crie uma aplicação em [dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps) |
+| `STEAM_WEB_API_KEY`                                                                       | [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey)                 |
 
-O IGDB é opcional: sem as chaves, a busca fica desligada, mas o cadastro manual funciona.
+O IGDB é opcional: sem as chaves, a busca fica desligada, mas o cadastro manual funciona. A chave da Steam também é opcional: sem ela, a importação da Steam fica escondida.
 
 ### Banco
 
