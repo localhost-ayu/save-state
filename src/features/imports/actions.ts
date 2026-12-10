@@ -261,9 +261,7 @@ async function steamPreview(
       );
       const found = await searchGamesMany(toSearch.map(({ name }) => name));
       search = new Map(toSearch.map(({ appid }, index) => [appid, found[index]]));
-    } catch {
-      byAppId = new Map();
-    }
+    } catch {}
   }
 
   return {
