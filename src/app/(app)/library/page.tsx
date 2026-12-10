@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AddGame } from "@/features/library/components/add-game";
-import { GameCard } from "@/features/library/components/game-card";
-import { LibraryFilters, type LibraryFilter } from "@/features/library/components/library-filters";
+import { LibraryFilters } from "@/features/library/components/library-filters";
+import { LibraryGrid } from "@/features/library/components/library-grid";
 import { GAME_STATUSES } from "@/features/library/constants";
-import { getLibrary } from "@/features/library/queries";
+import type { LibraryFilter } from "@/features/library/pagination";
+import { getLibraryCounts, getLibraryPage } from "@/features/library/queries";
 
 export const metadata: Metadata = { title: "Biblioteca" };
 
@@ -18,27 +19,19 @@ async function Library({ searchParams }: PageProps<"/library">) {
   const params = await searchParams;
   const filter = parseFilter(params.status);
   const search = typeof params.q === "string" && params.q.trim() ? params.q.trim() : undefined;
-  const all = await getLibrary();
-
-  const counts = {
-    all: all.length,
-    platinum: all.filter((entry) => entry.is_platinum).length,
-    ...Object.fromEntries(GAME_STATUSES.map((status) => [status, all.filter((e) => e.status === status).length])),
-  } as Record<LibraryFilter | "all", number>;
-
-  const term = search?.toLocaleLowerCase("pt-BR");
-  const entries = all.filter(
-    (entry) =>
-      (!filter || (filter === "platinum" ? entry.is_platinum : entry.status === filter)) &&
-      (!term || entry.game.title.toLocaleLowerCase("pt-BR").includes(term)),
-  );
+  const [page, counts, totals] = await Promise.all([
+    getLibraryPage({ status: filter, search }),
+    getLibraryCounts(search),
+    search ? getLibraryCounts() : undefined,
+  ]);
+  const total = (totals ?? counts).all;
 
   return (
     <>
       <div className="flex flex-wrap items-baseline gap-3">
         <h1 className="font-display text-3xl font-bold">Biblioteca</h1>
         <span className="rounded-[6px] scrim px-2 py-0.5 font-label text-xs text-page-muted">
-          {all.length} {all.length === 1 ? "JOGO" : "JOGOS"}
+          {total} {total === 1 ? "JOGO" : "JOGOS"}
         </span>
         <Link
           href="/library/finished"
@@ -51,18 +44,14 @@ async function Library({ searchParams }: PageProps<"/library">) {
         <AddGame />
         <LibraryFilters filter={filter} search={search} counts={counts} />
       </div>
-      {entries.length === 0 ? (
+      {page.entries.length === 0 ? (
         <div className="rounded-card scrim px-4 py-10 text-center text-page">
-          {all.length === 0
+          {total === 0
             ? "Sua biblioteca está vazia. Busque um jogo na IGDB ou cadastre manualmente."
             : "Nenhum jogo com esses filtros."}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-          {entries.map((entry, index) => (
-            <GameCard key={entry.id} entry={entry} slot={index + 1} />
-          ))}
-        </div>
+        <LibraryGrid key={`${filter ?? "all"}:${search ?? ""}`} page={page} status={filter} search={search} />
       )}
     </>
   );

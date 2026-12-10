@@ -2,9 +2,8 @@ import type { Route } from "next";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { GAME_STATUSES, STATUS_LABELS } from "../constants";
+import type { LibraryFilter } from "../pagination";
 import { CheckIcon } from "./status-icon";
-
-export type LibraryFilter = (typeof GAME_STATUSES)[number] | "platinum";
 
 function href(filter: LibraryFilter | undefined, search: string | undefined): Route {
   const params = new URLSearchParams();
