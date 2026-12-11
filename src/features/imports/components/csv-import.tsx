@@ -99,7 +99,11 @@ export function CsvImport() {
             {chosen.length} de {preview.rows.length} {preview.rows.length === 1 ? "linha" : "linhas"} para importar
             {invalid > 0 && ` · ${invalid} com erro`}
           </p>
-          {!preview.igdbAvailable && <p className="text-sm">IGDB indisponível agora: os jogos entram como manuais.</p>}
+          {!preview.igdbAvailable && (
+            <p className="text-sm">
+              IGDB indisponível agora: os jogos entram como cadastro manual, sem capa e sem dados do catálogo.
+            </p>
+          )}
           <fieldset disabled={pending} className="min-w-0">
             <legend className="sr-only">Linhas do arquivo</legend>
             <ul className="flex flex-col gap-2">
@@ -107,6 +111,7 @@ export function CsvImport() {
                 <RowItem
                   key={row.rowNumber}
                   row={row}
+                  igdbAvailable={preview.igdbAvailable}
                   pick={picks[row.rowNumber]}
                   onChange={(next) =>
                     setPicks((current) => ({ ...current, [row.rowNumber]: { ...current[row.rowNumber], ...next } }))

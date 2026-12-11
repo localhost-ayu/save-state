@@ -18,7 +18,17 @@ function describe(game: MatchCandidate) {
   return [game.title, game.releaseDate?.slice(0, 4), game.platforms.slice(0, 3).join(", ")].filter(Boolean).join(" · ");
 }
 
-function MatchInfo({ row, pick, onChoose }: { row: PreviewRow; pick: RowPick; onChoose: (choice: string) => void }) {
+function MatchInfo({
+  row,
+  pick,
+  igdbAvailable,
+  onChoose,
+}: {
+  row: PreviewRow;
+  pick: RowPick;
+  igdbAvailable: boolean;
+  onChoose: (choice: string) => void;
+}) {
   const title = row.row?.title ?? "";
   if (row.match.kind === "matched") {
     const game = row.match.game;
@@ -31,7 +41,13 @@ function MatchInfo({ row, pick, onChoose }: { row: PreviewRow; pick: RowPick; on
       </p>
     );
   }
-  if (row.match.kind === "none") return <p className="text-xs text-muted">Sem par no IGDB, entra como manual</p>;
+  if (row.match.kind === "none") {
+    return (
+      <p className="text-xs text-muted">
+        {igdbAvailable ? "Não achamos no IGDB, entra como cadastro manual" : "Entra como cadastro manual"}
+      </p>
+    );
+  }
   return (
     <select
       value={pick.choice}
@@ -58,11 +74,13 @@ export function RowItem({
   row,
   pick,
   detail,
+  igdbAvailable,
   onChange,
 }: {
   row: PreviewRow;
   pick: RowPick;
   detail?: string;
+  igdbAvailable: boolean;
   onChange: (next: Partial<RowPick>) => void;
 }) {
   if (!row.row) {
@@ -104,7 +122,7 @@ export function RowItem({
       )}
       {!row.duplicate && (
         <div className="min-w-0 sm:w-80 sm:shrink-0">
-          <MatchInfo row={row} pick={pick} onChoose={(choice) => onChange({ choice })} />
+          <MatchInfo row={row} pick={pick} igdbAvailable={igdbAvailable} onChoose={(choice) => onChange({ choice })} />
         </div>
       )}
     </li>

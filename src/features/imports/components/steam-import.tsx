@@ -177,7 +177,11 @@ export function SteamImport({ steamId }: { steamId: string | null }) {
               : `${chosen.length} de ${plural(selectable.length, "jogo novo", "jogos novos")} para importar`}
             {preview.updated > 0 && ` · ${plural(preview.updated, "jogo", "jogos")} com horas atualizadas`}
           </p>
-          {!preview.igdbAvailable && <p className="text-sm">IGDB indisponível agora: os jogos entram como manuais.</p>}
+          {!preview.igdbAvailable && (
+            <p className="text-sm">
+              IGDB indisponível agora: os jogos entram como cadastro manual, sem capa e sem dados do catálogo.
+            </p>
+          )}
           <fieldset disabled={pending} className="flex min-w-0 flex-col gap-3">
             <legend className="sr-only">Jogos da Steam</legend>
             {selectable.length > 1 && (
@@ -196,6 +200,7 @@ export function SteamImport({ steamId }: { steamId: string | null }) {
                   <RowItem
                     key={row.rowNumber}
                     row={row}
+                    igdbAvailable={preview.igdbAvailable}
                     pick={picks[row.rowNumber]}
                     detail={steamHours(row.minutes)}
                     onChange={(next) =>
