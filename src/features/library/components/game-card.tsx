@@ -11,7 +11,8 @@ export function GameCard({ entry, slot }: { entry: LibraryEntry; slot: number })
   return (
     <Link
       href={`/games/${entry.id}`}
-      className="group flex flex-col gap-2 rounded-card surface p-2 text-text transition hover:border-border-strong"
+      transitionTypes={["nav-forward"]}
+      className="group flex press flex-col gap-2 rounded-card surface p-2 text-text transition hover:border-border-strong"
     >
       <div className="relative">
         <GameCover
@@ -19,6 +20,7 @@ export function GameCard({ entry, slot }: { entry: LibraryEntry; slot: number })
           coverUrl={game.cover_url}
           customCoverPath={entry.custom_cover_path}
           platform={entry.platform}
+          transitionName={`cover-${entry.id}`}
           sizes="(min-width: 1024px) 190px, (min-width: 640px) 30vw, 45vw"
           className="w-full rounded-[calc(var(--card-radius)*0.6)]"
         />

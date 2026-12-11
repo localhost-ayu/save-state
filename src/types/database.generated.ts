@@ -123,14 +123,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "accent_color": string | null,"avatar_path": string | null,"background_path": string | null,"banner_path": string | null,"bio": string | null,"created_at": string,"display_name": string | null,"featured_entry_id": string | null,"id": string,"is_public": boolean,"links": NonNullable<Json>,"sections": NonNullable<Json>,"tagline": string | null,"theme": NonNullable<Json>,"updated_at": string,"username": string
+                    "accent_color": string | null,"avatar_path": string | null,"background_path": string | null,"banner_path": string | null,"bio": string | null,"created_at": string,"display_name": string | null,"featured_entry_id": string | null,"id": string,"is_public": boolean,"links": NonNullable<Json>,"sections": NonNullable<Json>,"tagline": string | null,"theme": NonNullable<Json>,"updated_at": string,"username": string,"wrapped_cover": Database["public"]['Enums']["cover_preference"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "accent_color"?: string | null,"avatar_path"?: string | null,"background_path"?: string | null,"banner_path"?: string | null,"bio"?: string | null,"created_at"?: string,"display_name"?: string | null,"featured_entry_id"?: string | null,"id": string,"is_public"?: boolean,"links"?: NonNullable<Json>,"sections"?: NonNullable<Json>,"tagline"?: string | null,"theme"?: NonNullable<Json>,"updated_at"?: string,"username": string
+                    "accent_color"?: string | null,"avatar_path"?: string | null,"background_path"?: string | null,"banner_path"?: string | null,"bio"?: string | null,"created_at"?: string,"display_name"?: string | null,"featured_entry_id"?: string | null,"id": string,"is_public"?: boolean,"links"?: NonNullable<Json>,"sections"?: NonNullable<Json>,"tagline"?: string | null,"theme"?: NonNullable<Json>,"updated_at"?: string,"username": string,"wrapped_cover"?: Database["public"]['Enums']["cover_preference"]
                   }
                   Update: {
-                    "accent_color"?: string | null,"avatar_path"?: string | null,"background_path"?: string | null,"banner_path"?: string | null,"bio"?: string | null,"created_at"?: string,"display_name"?: string | null,"featured_entry_id"?: string | null,"id"?: string,"is_public"?: boolean,"links"?: NonNullable<Json>,"sections"?: NonNullable<Json>,"tagline"?: string | null,"theme"?: NonNullable<Json>,"updated_at"?: string,"username"?: string
+                    "accent_color"?: string | null,"avatar_path"?: string | null,"background_path"?: string | null,"banner_path"?: string | null,"bio"?: string | null,"created_at"?: string,"display_name"?: string | null,"featured_entry_id"?: string | null,"id"?: string,"is_public"?: boolean,"links"?: NonNullable<Json>,"sections"?: NonNullable<Json>,"tagline"?: string | null,"theme"?: NonNullable<Json>,"updated_at"?: string,"username"?: string,"wrapped_cover"?: Database["public"]['Enums']["cover_preference"]
                   }
                   Relationships: [
                     {
@@ -199,6 +199,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"wrapped_picks": {
+                  Row: {
+                    "created_at": string,"entry_ids": (string)[],"updated_at": string,"user_id": string,"year": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"entry_ids"?: (string)[],"updated_at"?: string,"user_id"?: string,"year": number
+                  }
+                  Update: {
+                    "created_at"?: string,"entry_ids"?: (string)[],"updated_at"?: string,"user_id"?: string,"year"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "wrapped_picks_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"steam_accounts": {
                   Row: {
                     "created_at": string,"steam_id": string,"updated_at": string,"user_id": string
@@ -233,7 +253,7 @@ isOneToOne: true
                            }
           }
           Enums: {
-            "date_precision": "day"|"month"|"year","game_source": "igdb"|"manual","game_status": "backlog"|"playing"|"paused"|"shelved"|"dropped"|"completed","ownership_type": "physical"|"digital"|"borrowed"|"alternative"|"subscription"
+            "cover_preference": "original"|"custom","date_precision": "day"|"month"|"year","game_source": "igdb"|"manual","game_status": "backlog"|"playing"|"paused"|"shelved"|"dropped"|"completed","ownership_type": "physical"|"digital"|"borrowed"|"alternative"|"subscription"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -353,7 +373,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "date_precision": ["day", "month", "year"],"game_source": ["igdb", "manual"],"game_status": ["backlog", "playing", "paused", "shelved", "dropped", "completed"],"ownership_type": ["physical", "digital", "borrowed", "alternative", "subscription"]
+            "cover_preference": ["original", "custom"],"date_precision": ["day", "month", "year"],"game_source": ["igdb", "manual"],"game_status": ["backlog", "playing", "paused", "shelved", "dropped", "completed"],"ownership_type": ["physical", "digital", "borrowed", "alternative", "subscription"]
           }
         }
 } as const

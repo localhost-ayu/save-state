@@ -24,6 +24,18 @@ Tools like Backloggd and MyAnimeList are great for cataloguing, but they look th
 - **Finished gallery**: every completed game grouped by the year you finished it, with rating and hours.
 - **Installable** on the phone's home screen, and you can delete your account and everything in it from the settings.
 
+## Wrapped
+
+A yearly recap that opens from December 1st to January 3rd (São Paulo time). In January it shows the year that just ended.
+
+- **Hours of the year**: hours of every playthrough that ended in the year (finished or dropped) plus playthroughs still in progress that started in it. A run that started last year and ended this year counts fully in this year. Hours per month spread each run evenly over the days it covers inside the year.
+- **Finished**: a completed playthrough ended in the year, or the game is marked Finished without a dated completed playthrough and its status changed in the year. Platinums count when the game was also finished in the year.
+- **Top 5**: rating, then hours. You can pick and reorder your own; picks that no longer exist fall back to the default order.
+- The public version only exists for public profiles and never shows private reviews or journal entries.
+- **Stories**: `/wrapped` opens the year in full-screen slides. Tap the sides, swipe or use the arrow keys to move, hold or press the pause button to stop. Public profiles also get `/u/<username>/wrapped/<year>`, linked from the profile while the recap is open. Run `WRAPPED_PREVIEW=1 npm run dev` to open it outside the window.
+- **Share image**: the last slide shows the story image (1080×1920) with Share (Web Share API, when the device can share files) and Download. It is served at `/u/<username>/wrapped/<year>/story`, for the owner or for public profiles. Public recaps also get a 1200×630 Open Graph image. Both use the owner's theme colors and font; a cover that fails to load becomes the empty floppy placeholder.
+- **Motion**: slides follow the drag, numbers roll and the month timeline plays on its own. With reduced motion turned on, slides only fade, numbers show their final value and the timeline opens on the busiest month and changes only when you tap a month.
+
 ## Screenshots
 
 |                                   Kanban                                    |                                     Game page                                     |
