@@ -130,18 +130,6 @@ export function MotionForm() {
             step={0.05}
             onChange={(speed) => change({ speed })}
           />
-          <Toggle
-            checked={settings.haptics}
-            onChange={(haptics) => {
-              if (haptics) navigator.vibrate?.(12);
-              change({ haptics });
-            }}
-          >
-            Vibração ao tocar
-          </Toggle>
-          <Toggle checked={settings.sounds} onChange={(sounds) => change({ sounds })}>
-            Sons sutis
-          </Toggle>
           <p className="text-sm text-muted">
             {isCustomized
               ? "Salvo neste aparelho."

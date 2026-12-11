@@ -21,11 +21,9 @@ export type MotionSettings = {
   speed: number;
   spring: Spring;
   disabled: MotionEffect[];
-  haptics: boolean;
-  sounds: boolean;
 };
 
-const BASE = { disabled: [], haptics: false, sounds: false } satisfies Partial<MotionSettings>;
+const BASE = { disabled: [] } satisfies Partial<MotionSettings>;
 
 export const MOTION_PRESETS: Record<MotionPreset, MotionSettings> = {
   off: { ...BASE, preset: "off", intensity: 0, speed: 1, spring: { stiffness: 320, damping: 28, mass: 1 } },
