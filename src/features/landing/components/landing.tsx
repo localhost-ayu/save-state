@@ -17,7 +17,7 @@ function Tile({ index, className }: { index: number; className?: string }) {
     <div
       className={`relative aspect-[3/4] overflow-hidden rounded-[calc(var(--card-radius)*0.45)] bg-surface-raised ${className ?? ""}`}
     >
-      <Image src={coverUrl(cover.image)} alt={cover.title} fill sizes="160px" className="object-cover" />
+      <Image src={coverUrl(cover.image)} alt="" fill sizes="160px" className="object-cover" />
     </div>
   );
 }
