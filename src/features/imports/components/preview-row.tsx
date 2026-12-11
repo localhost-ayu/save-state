@@ -98,6 +98,7 @@ export function RowItem({
           <span className="flex min-w-0 flex-col">
             <span className="font-medium">{title}</span>
             <span className="font-label text-xs text-muted">{meta}</span>
+            {row.errors.length > 0 && <span className="text-xs">Ignorado: {row.errors.join("; ")}</span>}
           </span>
         </label>
       )}
