@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ViewTransition } from "react";
 import { cn } from "@/lib/cn";
 import { mediaUrl } from "@/lib/media";
 
@@ -10,6 +11,8 @@ type Props = {
   sizes: string;
   className?: string;
   priority?: boolean;
+  /** Same name on two pages makes the cover morph between them on navigation. */
+  transitionName?: string;
 };
 
 function monogram(title: string) {
@@ -20,10 +23,19 @@ function monogram(title: string) {
   return (words.length > 1 ? words[0][0] + words[1][0] : title.slice(0, 2)).toUpperCase();
 }
 
-export function GameCover({ title, coverUrl, customCoverPath, platform, sizes, className, priority }: Props) {
+export function GameCover({
+  title,
+  coverUrl,
+  customCoverPath,
+  platform,
+  sizes,
+  className,
+  priority,
+  transitionName,
+}: Props) {
   const src = customCoverPath ? mediaUrl(customCoverPath) : coverUrl;
 
-  return (
+  const cover = (
     <div className={cn("@container relative aspect-[3/4] shrink-0 overflow-hidden bg-surface-raised", className)}>
       {src ? (
         <Image
@@ -44,5 +56,12 @@ export function GameCover({ title, coverUrl, customCoverPath, platform, sizes, c
         </div>
       )}
     </div>
+  );
+
+  if (!transitionName) return cover;
+  return (
+    <ViewTransition name={transitionName} share="morph" default="none">
+      {cover}
+    </ViewTransition>
   );
 }

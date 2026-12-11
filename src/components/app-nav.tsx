@@ -3,7 +3,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { cn } from "@/lib/cn";
 
 const SECTIONS = [
@@ -51,25 +51,35 @@ type IsCurrent = (href: string) => boolean;
 
 const NONE: IsCurrent = () => false;
 
+/** Moving right along the tabs slides content forward, moving left slides it back. */
+function direction(isCurrent: IsCurrent, index: number) {
+  const current = SECTIONS.findIndex((section) => isCurrent(section.href));
+  if (current === -1 || current === index) return undefined;
+  return [index > current ? "nav-forward" : "nav-back"];
+}
+
 function DesktopLinks({ isCurrent, wrappedYear }: { isCurrent: IsCurrent; wrappedYear?: WrappedYear }) {
   return (
     <nav aria-label="Principal" className="hidden flex-1 gap-1 sm:flex">
-      {SECTIONS.map((section) => {
+      {SECTIONS.map((section, index) => {
         const current = isCurrent(section.href);
         return (
           <Link
             key={section.href}
             href={section.href as Route}
+            transitionTypes={direction(isCurrent, index)}
             aria-current={current ? "page" : undefined}
             className={cn(
-              "relative flex h-11 items-center gap-2 rounded-control px-3 text-sm whitespace-nowrap hover:bg-surface-raised",
+              "relative flex h-11 press items-center gap-2 rounded-control px-3 text-sm whitespace-nowrap transition hover:bg-surface-raised",
               current ? "font-semibold text-text" : "text-muted hover:text-text",
             )}
           >
             <Icon path={section.icon} className="size-[18px]" />
             {section.label}
             {current && (
-              <span aria-hidden="true" className="absolute inset-x-3 bottom-0.5 h-0.5 rounded-full bg-accent" />
+              <ViewTransition name="nav-underline" share="pill" default="none">
+                <span aria-hidden="true" className="absolute inset-x-3 bottom-0.5 h-0.5 rounded-full bg-accent" />
+              </ViewTransition>
             )}
           </Link>
         );
@@ -100,30 +110,32 @@ function BottomLinks({ isCurrent, wrappedYear }: { isCurrent: IsCurrent; wrapped
     <nav
       aria-label="Principal"
       data-bottom-nav=""
+      style={{ viewTransitionName: "bottom-nav" }}
       className={cn(
         "fixed inset-x-0 bottom-0 z-30 grid border-x-0 border-b-0 surface px-1 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-text sm:hidden",
         wrappedYear ? "grid-cols-5" : "grid-cols-4",
       )}
     >
-      {SECTIONS.map((section) => {
+      {SECTIONS.map((section, index) => {
         const current = isCurrent(section.href);
         return (
           <Link
             key={section.href}
             href={section.href as Route}
+            transitionTypes={direction(isCurrent, index)}
             aria-current={current ? "page" : undefined}
             className={cn(
-              "flex min-h-13 flex-col items-center justify-center gap-1 text-[11px]",
+              "flex min-h-13 press flex-col items-center justify-center gap-1 text-[11px] transition",
               current ? "font-semibold text-text" : "text-muted",
             )}
           >
-            <span
-              className={cn(
-                "flex h-7 w-13 items-center justify-center rounded-pill",
-                current && "bg-surface-raised ring-1 ring-border-strong",
+            <span className="relative flex h-7 w-13 items-center justify-center">
+              {current && (
+                <ViewTransition name="nav-pill" share="pill" default="none">
+                  <span aria-hidden="true" className="absolute inset-0 rounded-pill bg-accent-fill" />
+                </ViewTransition>
               )}
-            >
-              <Icon path={section.icon} className="size-5" />
+              <Icon path={section.icon} className={cn("relative size-5", current && "text-accent-fill-contrast")} />
             </span>
             {section.label}
           </Link>

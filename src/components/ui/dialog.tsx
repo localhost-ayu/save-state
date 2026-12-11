@@ -11,7 +11,18 @@ export function Dialog({ open, title, onClose, children }: Props) {
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      const trigger = document.activeElement;
+      dialog.showModal();
+      if (trigger instanceof HTMLElement && trigger !== document.body) {
+        const from = trigger.getBoundingClientRect();
+        const to = dialog.getBoundingClientRect();
+        dialog.style.setProperty(
+          "--origin",
+          `${from.left + from.width / 2 - to.left}px ${from.top + from.height / 2 - to.top}px`,
+        );
+      }
+    }
     if (!open && dialog.open) dialog.close();
   }, [open]);
 

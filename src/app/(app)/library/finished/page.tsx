@@ -7,6 +7,7 @@ import { finishedOn, groupFinishedByYear } from "@/features/library/finished";
 import { getLibrary } from "@/features/library/queries";
 import { formatHours, totalHours } from "@/features/playthroughs/lib";
 import { formatPartialDate } from "@/features/timeline/lib";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Finalizados" };
 
@@ -33,7 +34,7 @@ async function Gallery() {
           {hours > 0 && ` · ${formatHours(hours)}`}
         </span>
       </div>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">
+      <ul className="grid stagger grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">
         {group.map((entry) => {
           const hoursPlayed = totalHours(entry.playthroughs);
           const facts = [
@@ -44,7 +45,8 @@ async function Gallery() {
             <li key={entry.id}>
               <Link
                 href={`/games/${entry.id}`}
-                className="flex h-full flex-col gap-2 rounded-card surface p-2 text-text transition hover:border-border-strong"
+                transitionTypes={["nav-forward"]}
+                className="flex h-full press flex-col gap-2 rounded-card surface p-2 text-text transition hover:border-border-strong"
               >
                 <div className="relative">
                   <GameCover
@@ -52,6 +54,7 @@ async function Gallery() {
                     coverUrl={entry.game.cover_url}
                     customCoverPath={entry.custom_cover_path}
                     platform={entry.platform}
+                    transitionName={`cover-${entry.id}`}
                     sizes="(min-width: 1024px) 190px, (min-width: 640px) 23vw, 45vw"
                     className="w-full rounded-[calc(var(--card-radius)*0.6)]"
                   />
@@ -80,16 +83,22 @@ async function Gallery() {
 
 export default function FinishedPage() {
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-display text-3xl font-bold">Finalizados</h1>
-        <Link href="/library" className="rounded-control scrim px-3 py-1.5 text-sm text-page-muted hover:text-page">
-          ← Biblioteca
-        </Link>
+    <Page>
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="font-display text-3xl font-bold">Finalizados</h1>
+          <Link
+            href="/library"
+            transitionTypes={["nav-back"]}
+            className="inline-flex min-h-11 press items-center rounded-control scrim px-3 text-sm text-page-muted transition hover:text-page"
+          >
+            ← Biblioteca
+          </Link>
+        </div>
+        <Suspense fallback={<p className="self-start rounded-control scrim px-3 py-2 text-page">Carregando…</p>}>
+          <Gallery />
+        </Suspense>
       </div>
-      <Suspense fallback={<p className="self-start rounded-control scrim px-3 py-2 text-page">Carregando…</p>}>
-        <Gallery />
-      </Suspense>
-    </div>
+    </Page>
   );
 }
