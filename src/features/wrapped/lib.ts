@@ -72,6 +72,7 @@ export type WrappedGame = {
   isPlatinum: boolean;
   hours: number;
   finishedOn: string | null;
+  startedOn: string | null;
 };
 
 export type WrappedFavorite = { name: string; games: number; hours: number };
@@ -110,6 +111,15 @@ function finishedInYear(entry: WrappedEntryRow, year: string) {
   if (entry.status !== "completed" || completedOn.length > 0) return null;
   const fallback = todayIso(new Date(entry.status_changed_at));
   return fallback.startsWith(year) ? fallback : null;
+}
+
+function startedInYear(entry: WrappedEntryRow, year: string) {
+  return (
+    entry.playthroughs
+      .filter((playthrough) => playthrough.started_precision !== "year" && playthrough.started_on?.startsWith(year))
+      .map((playthrough) => playthrough.started_on as string)
+      .sort()[0] ?? null
+  );
 }
 
 function playedInYear(entry: WrappedEntryRow, year: number, today: Date) {
@@ -188,6 +198,7 @@ export function aggregateWrapped({ year, entries, picks, cover, visibility, toda
     isPlatinum: entry.is_platinum,
     hours: hoursInYear(entry.playthroughs, yearKey),
     finishedOn: finishedInYear(entry, yearKey),
+    startedOn: startedInYear(entry, yearKey),
   });
 
   const playedEntries = entries.filter(
