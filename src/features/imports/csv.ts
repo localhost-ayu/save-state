@@ -202,13 +202,38 @@ export function normalizeRow(raw: Partial<Record<Column, string>>): Omit<ParsedR
   return { row, errors };
 }
 
-export function readCsv(text: string): ParsedRow[] {
-  const [header, ...records] = parseCsv(text);
-  const columns = (header ?? []).map((name) => {
-    const key = matchKey(name);
-    return (Object.keys(COLUMNS) as Column[]).find((column) => (COLUMNS[column] as readonly string[]).includes(key));
+function readBackloggdRow(cell: Record<string, string>): Omit<ParsedRow, "rowNumber"> {
+  const flag = (key: string) => cell[key]?.trim().toLowerCase() === "true";
+  const status = flag("currentlyplaying")
+    ? "playing"
+    : flag("played")
+      ? "completed"
+      : flag("inbacklog") || flag("inwishlist")
+        ? "backlog"
+        : "";
+  const hours = Number(cell.totalhours) + Number(cell.totalminutes) / 60;
+  const parsed = normalizeRow({
+    title: cell.gamename,
+    status,
+    rating: cell.rating?.trim() === "0" ? "" : cell.rating,
+    platinum: cell.mastered,
+    startedOn: cell.startdate,
+    finishedOn: cell.finishdate,
+    hours: hours > 0 ? String(hours) : "",
+    review: cell.review,
   });
-  if (!columns.includes("title")) throw new Error("Arquivo sem coluna de título (title ou titulo)");
+  const igdbId = Number(cell.id);
+  return Number.isSafeInteger(igdbId) && igdbId > 0 ? { ...parsed, igdbId } : parsed;
+}
+
+export function readCsv(text: string): ParsedRow[] {
+  const [header = [], ...records] = parseCsv(text);
+  const keys = header.map(matchKey);
+  const backloggd = keys.includes("gamename") && keys.includes("inbacklog");
+  const columns = keys.map((key) =>
+    (Object.keys(COLUMNS) as Column[]).find((column) => (COLUMNS[column] as readonly string[]).includes(key)),
+  );
+  if (!backloggd && !columns.includes("title")) throw new Error("Arquivo sem coluna de título (title ou titulo)");
 
   const rows = records
     .map((cells, index) => ({ cells, rowNumber: index + 1 }))
@@ -216,6 +241,9 @@ export function readCsv(text: string): ParsedRow[] {
   if (rows.length > MAX_CSV_ROWS) throw new Error(`Arquivo com mais de ${MAX_CSV_ROWS} linhas`);
 
   return rows.map(({ cells, rowNumber }) => {
+    if (backloggd) {
+      return { rowNumber, ...readBackloggdRow(Object.fromEntries(keys.map((key, index) => [key, cells[index]]))) };
+    }
     const raw: Partial<Record<Column, string>> = {};
     columns.forEach((column, index) => {
       if (column && raw[column] === undefined) raw[column] = cells[index];

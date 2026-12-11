@@ -191,6 +191,37 @@ describe("readCsv", () => {
     }
   });
 
+  it("recognizes the backloggd toolkit export", () => {
+    const header =
+      "ID,Game Name,Played,Currently Playing,In Backlog,In Wishlist,Liked,Rating,Mastered,Start Date,Finish Date,Total Hours,Total Minutes,Playthrough Hours,Playthrough Minutes,Playthrough Hours to Finish,Playthrough Minutes to Finish,Playthrough Hours to Master,Playthrough Minutes to Master,Replay,Review,Review Contains Spoilers,Backloggd URL";
+    const csv = [
+      header,
+      '1001,Star Quest,true,false,true,false,true,9,true,2024-01-05,2024-02-10,41,30,0,0,0,0,0,0,false,"Loved it.\nSaid ""wow"" twice.",false,https://example.com/a',
+      "1002,Moon Farm,true,true,false,false,false,0,false,2025-03-01,,0,45,0,0,0,0,0,0,false,,false,https://example.com/b",
+      "1003,Cave Diver,false,false,true,false,false,,false,,,0,0,0,0,0,0,0,0,false,,false,https://example.com/c",
+      "1004,Sky Racer,false,false,false,true,false,,false,,,0,0,0,0,0,0,0,0,false,,false,https://example.com/d",
+      ",Old Tale,false,false,false,false,false,6,false,,2019-07-20,12,0,0,0,0,0,0,0,false,,false,https://example.com/e",
+    ].join("\n");
+    const rows = readCsv(csv);
+    expect(rows.flatMap(({ errors }) => errors)).toEqual([]);
+    expect(rows.map(({ igdbId, row }) => [igdbId, row?.title, row?.status, row?.rating, row?.hours])).toEqual([
+      [1001, "Star Quest", "completed", 9, 41.5],
+      [1002, "Moon Farm", "playing", null, 0.8],
+      [1003, "Cave Diver", "backlog", null, null],
+      [1004, "Sky Racer", "backlog", null, null],
+      [undefined, "Old Tale", "completed", 6, 12],
+    ]);
+    expect(rows[0].row).toMatchObject({
+      platform: null,
+      isPlatinum: true,
+      startedOn: "2024-01-05",
+      finishedOn: "2024-02-10",
+      review: 'Loved it.\nSaid "wow" twice.',
+    });
+    expect(rows[1].row).toMatchObject({ isPlatinum: false, startedOn: "2025-03-01", finishedOn: null, review: null });
+    expect(rows[2].row).toMatchObject({ startedOn: null, finishedOn: null });
+  });
+
   it("requires a title column", () => {
     expect(() => readCsv("name2,platform\nHades,PC")).toThrow(/título/);
   });

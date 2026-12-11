@@ -69,7 +69,7 @@ Pokémon Red;Game Boy;Backlog;;;mídia física;;;;
 - **Review**: reviews importadas entram como privadas; deixe públicas na página de cada jogo.
 - **Platina**: `sim`/`yes`/`x`/`1` ou em branco. **Posse**: `mídia física`, `digital`, `emprestado`, `métodos alternativos`, `assinatura` (ou os nomes em inglês), vários separados por `|`.
 - **Duplicados**: a linha é ignorada quando o jogo já está na biblioteca, pelo jogo do IGDB ou, nos manuais, por título e plataforma (sem diferenciar maiúsculas, acentos e pontuação). Linhas repetidas no mesmo arquivo contam uma vez.
-- **Vindo do Backloggd**: copie sua lista para este modelo.
+- **Vindo do Backloggd**: arquivos exportados com o toolkit da comunidade para o Backloggd são reconhecidos automaticamente pelo cabeçalho (`Game Name`, `In Backlog`...). Não é uma exportação oficial do Backloggd, então o formato pode mudar. `Currently Playing` vira Jogando; senão, `Played` vira Finalizado; senão, `In Backlog` ou `In Wishlist` vira Backlog; sem nenhuma marcação, o status é sugerido pelas datas. `Rating` 0 é sem nota, `Mastered` é platina, `Total Hours` e `Total Minutes` somam as horas, e o `ID` é o jogo exato do IGDB, sem busca por título. Outras listas podem ser copiadas para este modelo.
 
 ## Importar da Steam
 
