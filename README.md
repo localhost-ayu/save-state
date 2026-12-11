@@ -1,6 +1,22 @@
-# Save State
+<p align="center">
+  <img src=".github/icon.svg" alt="Save State" width="96" height="96" />
+</p>
 
-**English** · [Português](README.pt-BR.md)
+<h1 align="center">Save State</h1>
+
+<p align="center">
+  <a href="https://github.com/localhost-ayu/save-state/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/localhost-ayu/save-state/ci.yml?branch=main&label=CI" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue" alt="License: PolyForm Noncommercial" /></a>
+  <img src="https://img.shields.io/badge/Next.js-16.4-black?logo=nextdotjs" alt="Next.js 16.4" />
+  <img src="https://img.shields.io/badge/React-19.3-149eca?logo=react&logoColor=white" alt="React 19.3" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white" alt="TypeScript 5" />
+  <img src="https://img.shields.io/badge/Supabase-Postgres-3ecf8e?logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-4-06b6d4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Node-24-5fa04e?logo=nodedotjs&logoColor=white" alt="Node 24" />
+  <a href="https://savestate.grazzioli.dev"><img src="https://img.shields.io/badge/Live-savestate.grazzioli.dev-7fd1ff" alt="Live: savestate.grazzioli.dev" /></a>
+</p>
+
+<p align="center"><strong>English</strong> · <a href="README.pt-BR.md">Português</a></p>
 
 A personal game journal: your library, playthroughs, reviews, screenshots and a public profile that looks the way you want. Made for the phone as much as the desktop.
 
@@ -35,6 +51,13 @@ A yearly recap that opens from December 1st to January 3rd (São Paulo time). In
 - **Stories**: `/wrapped` opens the year in full-screen slides. Tap the sides, swipe or use the arrow keys to move, hold or press the pause button to stop. Public profiles also get `/u/<username>/wrapped/<year>`, linked from the profile while the recap is open. Run `WRAPPED_PREVIEW=1 npm run dev` to open it outside the window.
 - **Share image**: the last slide shows the story image (1080×1920) with Share (Web Share API, when the device can share files) and Download. It is served at `/u/<username>/wrapped/<year>/story`, for the owner or for public profiles. Public recaps also get a 1200×630 Open Graph image. Both use the owner's theme colors and font; a cover that fails to load becomes the empty floppy placeholder.
 - **Motion**: slides follow the drag, numbers roll and the month timeline plays on its own. With reduced motion turned on, slides only fade, numbers show their final value and the timeline opens on the busiest month and changes only when you tap a month.
+
+## Data export
+
+`GET /api/export?format=json|csv` downloads your own data, built on demand and never stored. Signed-out requests get a 401.
+
+- **JSON**: account email, profile, theme, library, the catalog games you use, playthroughs, reviews, journal, screenshot metadata and Wrapped picks. Images are not embedded: `media.files` lists every Storage path with a signed URL that lasts 7 days (`media.expiresAt`).
+- **CSV**: one row per library entry with title, platform, status, rating, platinum, ownership, total hours and the start and end of the latest playthrough (by finish date, then start date). Dates keep their precision (`2025`, `2025-03`, `2025-03-14`). UTF-8 with BOM so Excel opens accents correctly; text cells starting with `=`, `+`, `-`, `@`, tab or carriage return get a leading `'` so spreadsheets never run them as formulas.
 
 ## Screenshots
 
@@ -72,12 +95,16 @@ Pokémon Red,Game Boy,backlog,,,physical,,,,
 - **Duplicates**: a row is skipped when the game is already in your library, by IGDB game or, for manual entries, by title and platform (ignoring case, accents and punctuation). Repeated rows in the same file count once.
 - **From Backloggd**: files exported with the community Backloggd toolkit are recognized automatically by their header (`Game Name`, `In Backlog`...). This is not an official Backloggd export, so the format can change. `Currently Playing` becomes playing, otherwise `Played` becomes completed, otherwise `In Backlog` or `In Wishlist` becomes backlog; with no flag, the status is suggested from the dates. `Rating` 0 means no rating, `Mastered` means platinum, `Total Hours` and `Total Minutes` add up to the hours, and `ID` is the exact IGDB game, so it skips the title search. Other lists can be copied into this template.
 
-## Polishing for v1
+## Roadmap
 
-What is left before the first public release:
+Live at [savestate.grazzioli.dev](https://savestate.grazzioli.dev). Coming next:
 
-- Production deploy on Vercel with a hosted Supabase project.
-- A visual pass over every theme preset, Paper and Glass especially.
+- A yearly Wrapped with your numbers.
+- Library search and pagination, data export.
+- Import from CSV and Backloggd, Steam and RetroAchievements sync.
+- Reviews and a gallery on the public profile, a blog-style journal.
+- A new landing page, SEO and share images, branded e-mails.
+- End-to-end tests.
 
 ## Stack
 
@@ -125,12 +152,25 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000). In Supabase, add `http://localhost:3000/auth/callback` (and your production URL) under Authentication → URL Configuration → Redirect URLs.
 
+### End-to-end tests
+
+Playwright drives the real app against the local Supabase and signs in through the magic link caught by the local mail server. Each test creates its own user, and games are added manually, so IGDB keys are not needed.
+
+```bash
+npm run db:start
+npx playwright install chromium
+npm run build && npm run test:e2e
+```
+
+The app needs the local Supabase URL and keys in `.env.local`. CI runs the same suite in the `e2e` job and uploads the report and traces when it fails.
+
 ## Scripts
 
 | Script                                | What it does                                                   |
 | ------------------------------------- | -------------------------------------------------------------- |
 | `dev` / `build` / `start`             | Next.js                                                        |
 | `lint`, `typecheck`, `test`, `format` | Code quality                                                   |
+| `test:e2e`                            | Playwright end-to-end tests (needs `db:start` and a build)     |
 | `check`                               | Lint, typecheck and tests                                      |
 | `db:start` / `db:stop` / `db:reset`   | Local Supabase                                                 |
 | `db:migration <name>`                 | New migration                                                  |
