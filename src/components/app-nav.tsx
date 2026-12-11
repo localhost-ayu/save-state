@@ -83,7 +83,9 @@ function DesktopLinks({ isCurrent, wrappedYear }: { isCurrent: IsCurrent; wrappe
             )}
           >
             <Icon path={section.icon} className="size-[18px]" />
-            <span className={cn(section.href === GALLERY.href && "sr-only lg:not-sr-only")}>{section.label}</span>
+            <span className={section.href === GALLERY.href ? "sr-only lg:not-sr-only" : "sr-only md:not-sr-only"}>
+              {section.label}
+            </span>
             {current && (
               <ViewTransition name="nav-underline" share="pill" default="none">
                 <span aria-hidden="true" className="absolute inset-x-3 bottom-0.5 h-0.5 rounded-full bg-accent" />
