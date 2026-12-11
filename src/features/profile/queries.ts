@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { parseTheme } from "@/features/appearance/theme";
+import { afterCursor, encodeCursor, type LibraryCursor } from "@/features/library/pagination";
 import { hoursInYear, totalHours } from "@/features/playthroughs/lib";
 import { PROFILE_CAROUSEL_SIZE, profileCarousel } from "@/features/screenshots/lib";
 import { getCurrentUser, requireUser } from "@/lib/auth";
@@ -11,6 +12,11 @@ import { normalizeSections } from "./sections";
 
 const PROFILE_FIELDS =
   "id, username, display_name, tagline, bio, links, avatar_path, banner_path, theme, sections, featured_entry_id, is_public, created_at";
+
+const REVIEW_FIELDS =
+  "body, updated_at, entry:library_entries!inner(id, platform, rating, custom_cover_path, game:games!inner(title, cover_url))";
+
+const REVIEWS_PAGE_SIZE = 10;
 
 const byFavoritePosition = (a: { favorite_position: number | null }, b: { favorite_position: number | null }) =>
   (a.favorite_position ?? Number.MAX_SAFE_INTEGER) - (b.favorite_position ?? Number.MAX_SAFE_INTEGER);
@@ -51,7 +57,7 @@ export async function getMyProfileSettings() {
 
 export type MyProfileSettings = Awaited<ReturnType<typeof getMyProfileSettings>>;
 
-export const getPublicProfile = cache(async (username: string) => {
+export const getVisibleProfile = cache(async (username: string) => {
   const viewer = await getCurrentUser();
   const supabase = await createClient();
 
@@ -65,6 +71,23 @@ export const getPublicProfile = cache(async (username: string) => {
 
   const isOwner = viewer?.id === profile.id;
   if (!profile.is_public && !isOwner) return null;
+
+  return {
+    isOwner,
+    profile: {
+      ...profile,
+      links: parseLinks(profile.links),
+      sections: normalizeSections(profile.sections),
+      theme: parseTheme(profile.theme),
+    },
+  };
+});
+
+export const getPublicProfile = cache(async (username: string) => {
+  const visible = await getVisibleProfile(username);
+  if (!visible) return null;
+  const { isOwner, profile } = visible;
+  const supabase = await createClient();
 
   const year = todayIso().slice(0, 4);
 
@@ -83,7 +106,7 @@ export const getPublicProfile = cache(async (username: string) => {
       .order("finished_on", { ascending: false, nullsFirst: false }),
     supabase
       .from("reviews")
-      .select("body, updated_at, entry:library_entries!inner(id, game:games!inner(title))")
+      .select(REVIEW_FIELDS, { count: "exact" })
       .eq("user_id", profile.id)
       .eq("is_private", false)
       .order("updated_at", { ascending: false })
@@ -131,12 +154,7 @@ export const getPublicProfile = cache(async (username: string) => {
   return {
     isOwner,
     year,
-    profile: {
-      ...profile,
-      links: parseLinks(profile.links),
-      sections: normalizeSections(profile.sections),
-      theme: parseTheme(profile.theme),
-    },
+    profile,
     nowPlaying: nowPlaying && {
       ...nowPlaying,
       currentHours: totalHours(allPlaythroughs.filter((p) => p.library_entry_id === nowPlaying.id && !p.finished_on)),
@@ -169,12 +187,41 @@ export const getPublicProfile = cache(async (username: string) => {
       hoursTotal: totalHours(allPlaythroughs),
     },
     reviews: reviews.data ?? [],
+    reviewCount: reviews.count ?? 0,
     gallery: profileCarousel(screenshots.data ?? []),
   };
 });
 
 export type PublicProfile = NonNullable<Awaited<ReturnType<typeof getPublicProfile>>>;
 export type PublicProfileEntry = PublicProfile["favorites"][number];
+export type PublicReview = PublicProfile["reviews"][number];
+
+export async function getPublicReviewsPage(username: string, cursor?: LibraryCursor) {
+  const visible = await getVisibleProfile(username);
+  if (!visible) return null;
+  const supabase = await createClient();
+
+  let query = supabase
+    .from("reviews")
+    .select(REVIEW_FIELDS)
+    .eq("user_id", visible.profile.id)
+    .eq("is_private", false)
+    .order("updated_at", { ascending: false })
+    .order("library_entry_id", { ascending: false })
+    .limit(REVIEWS_PAGE_SIZE + 1);
+  if (cursor) query = query.or(afterCursor(cursor, "library_entry_id"));
+
+  const { data, error } = await query;
+  if (error) throw error;
+  const reviews = data.slice(0, REVIEWS_PAGE_SIZE);
+  const last = reviews.at(-1);
+  return {
+    profile: visible.profile,
+    reviews,
+    nextCursor:
+      data.length > REVIEWS_PAGE_SIZE && last ? encodeCursor({ updated_at: last.updated_at, id: last.entry.id }) : null,
+  };
+}
 
 export const getMyProfileSummary = cache(async () => {
   const user = await getCurrentUser();
