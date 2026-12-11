@@ -25,6 +25,7 @@ export function LoginForm({ next }: { next?: string }) {
             enterKeyHint="send"
             required
             placeholder="voce@exemplo.com"
+            defaultValue={state.email}
           />
         </label>
         <Button type="submit" disabled={pending} className="h-12 text-base sm:text-sm">
