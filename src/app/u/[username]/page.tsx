@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { type CSSProperties, Suspense } from "react";
@@ -6,6 +6,7 @@ import { ThemeBackdrop, ThemeStyle } from "@/features/appearance/components/them
 import { CopyLinkButton } from "@/features/profile/components/copy-link-button";
 import { ProfileSections } from "@/features/profile/components/profile-sections";
 import { getPublicProfile, type PublicProfile } from "@/features/profile/queries";
+import { availableWrappedYear } from "@/features/wrapped/lib";
 import { todayIso } from "@/lib/dates";
 import { mediaUrl } from "@/lib/media";
 
@@ -142,10 +143,36 @@ function OwnerBar({ isPublic }: { isPublic: boolean }) {
   );
 }
 
+function WrappedModule({ href, year }: { href: Route; year: number }) {
+  return (
+    <section
+      aria-labelledby="wrapped-module"
+      className="flex flex-wrap items-center gap-4 rounded-card surface p-5 text-text"
+    >
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <h2 id="wrapped-module" className="font-label text-xs font-bold tracking-[0.12em] text-accent-text uppercase">
+          Retrospectiva {year}
+        </h2>
+        <p className="text-[15px] text-muted">O ano em jogos: números, destaques e o top 5.</p>
+      </div>
+      <Link
+        href={href}
+        className="flex min-h-11 items-center rounded-control bg-accent-fill px-4 text-sm font-semibold text-accent-fill-contrast hover:opacity-90"
+      >
+        Ver retrospectiva
+      </Link>
+    </section>
+  );
+}
+
 async function Profile({ params }: PageProps<"/u/[username]">) {
   const { username } = await params;
   const data = await getPublicProfile(username);
   if (!data) notFound();
+  const wrappedYear = availableWrappedYear();
+  const wrappedHref = (
+    data.profile.is_public ? `/u/${data.profile.username}/wrapped/${wrappedYear}` : `/wrapped/${wrappedYear}`
+  ) as Route;
 
   return (
     <>
@@ -157,6 +184,7 @@ async function Profile({ params }: PageProps<"/u/[username]">) {
           <ProfileCard data={data} />
         </aside>
         <div className="flex min-w-0 flex-col gap-5">
+          {wrappedYear && <WrappedModule href={wrappedHref} year={wrappedYear} />}
           <ProfileSections data={data} today={todayIso()} />
         </div>
       </div>

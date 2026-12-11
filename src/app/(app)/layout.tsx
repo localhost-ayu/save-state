@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { BottomNav, DesktopNav, MobileSectionTitle } from "@/components/app-nav";
 import { ThemeBackdrop, ThemeStyle } from "@/features/appearance/components/theme-style";
 import { getMyTheme } from "@/features/appearance/queries";
 import { ProfileMenu } from "@/features/profile/components/profile-menu";
 import { getMyProfileSummary } from "@/features/profile/queries";
+import { availableWrappedYear } from "@/features/wrapped/lib";
 
 async function UserTheme() {
   const theme = await getMyTheme();
@@ -22,6 +24,12 @@ async function UserMenu() {
   return (
     <ProfileMenu username={profile.username} displayName={profile.display_name} avatarPath={profile.avatar_path} />
   );
+}
+
+async function Nav({ placement }: { placement: "desktop" | "bottom" }) {
+  await connection();
+  const wrappedYear = availableWrappedYear();
+  return placement === "desktop" ? <DesktopNav wrappedYear={wrappedYear} /> : <BottomNav wrappedYear={wrappedYear} />;
 }
 
 function SaveIcon() {
@@ -54,7 +62,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             <span className="hidden font-display text-lg font-bold sm:inline">Save State</span>
           </Link>
           <MobileSectionTitle />
-          <DesktopNav />
+          <Suspense fallback={<DesktopNav />}>
+            <Nav placement="desktop" />
+          </Suspense>
           <Suspense fallback={<span aria-hidden="true" className="size-11 rounded-pill bg-surface-raised" />}>
             <UserMenu />
           </Suspense>
@@ -63,7 +73,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <main className="mx-auto w-full max-w-6xl flex-1 px-[max(1rem,env(safe-area-inset-left))] py-6 sm:py-8">
         {children}
       </main>
-      <BottomNav />
+      <Suspense fallback={<BottomNav />}>
+        <Nav placement="bottom" />
+      </Suspense>
     </div>
   );
 }
