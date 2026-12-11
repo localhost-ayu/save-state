@@ -6,7 +6,7 @@ export type MatchCandidate = Pick<IgdbGame, "igdbId" | "title" | "coverUrl" | "r
 export type Match =
   { kind: "matched"; game: MatchCandidate } | { kind: "ambiguous"; candidates: MatchCandidate[] } | { kind: "none" };
 
-export type ParsedRow = { rowNumber: number; row: ImportRow | null; errors: string[] };
+export type ParsedRow = { rowNumber: number; row: ImportRow | null; errors: string[]; igdbId?: number };
 
 export type PreviewRow = ParsedRow & { match: Match; duplicate: boolean };
 
@@ -60,11 +60,15 @@ export function buildPreview(
   rows: ParsedRow[],
   snapshot: LibrarySnapshot,
   results: Map<number, IgdbGame[]> | null,
+  byId: Map<number, IgdbGame> = new Map(),
 ): PreviewRow[] {
   return rows.map((parsed) => {
     if (!parsed.row) return { ...parsed, match: { kind: "none" }, duplicate: false };
 
-    const match = classifyMatch(parsed.row.title, parsed.row.platform, results?.get(parsed.rowNumber) ?? []);
+    const exact = parsed.igdbId === undefined ? undefined : byId.get(parsed.igdbId);
+    const match: Match = exact
+      ? { kind: "matched", game: toCandidate(exact) }
+      : classifyMatch(parsed.row.title, parsed.row.platform, results?.get(parsed.rowNumber) ?? []);
     const igdbId = match.kind === "matched" ? match.game.igdbId : null;
     return { ...parsed, match, duplicate: !claimEntry(snapshot, parsed.row, igdbId) };
   });

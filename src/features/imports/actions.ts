@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { upsertIgdbGames } from "@/features/library/catalog";
 import { fail, ok, validationError, type ActionResult } from "@/lib/action-result";
 import { requireUser } from "@/lib/auth";
-import { getGamesByIds, searchGamesMany } from "@/lib/integrations/igdb/client";
+import { getGamesByIds, searchGamesMany, type IgdbGame } from "@/lib/integrations/igdb/client";
 import { createClient } from "@/lib/supabase/server";
 import { decodeCsv, readCsv } from "./csv";
 import { buildPreview, claimEntry, entryKey, playthroughFromRow, type ParsedRow, type PreviewRow } from "./lib";
@@ -29,14 +29,19 @@ export async function previewCsvImport(formData: FormData): Promise<ActionResult
   }
 
   const snapshot = await getLibrarySnapshot();
-  const toSearch = parsed.flatMap(({ rowNumber, row }) =>
-    row && !snapshot.keys.has(entryKey(row.title, row.platform)) ? [{ rowNumber, title: row.title }] : [],
+  const byId = await getGamesByIds([...new Set(parsed.flatMap(({ igdbId }) => (igdbId ? [igdbId] : [])))])
+    .then((games) => new Map(games.map((game) => [game.igdbId, game])))
+    .catch(() => new Map<number, IgdbGame>());
+  const toSearch = parsed.flatMap(({ rowNumber, row, igdbId }) =>
+    row && !(igdbId && byId.has(igdbId)) && !snapshot.keys.has(entryKey(row.title, row.platform))
+      ? [{ rowNumber, title: row.title }]
+      : [],
   );
   const results = await searchGamesMany(toSearch.map(({ title }) => title))
     .then((found) => new Map(toSearch.map(({ rowNumber }, index) => [rowNumber, found[index]])))
     .catch(() => null);
 
-  return ok({ rows: buildPreview(parsed, snapshot, results), igdbAvailable: results !== null });
+  return ok({ rows: buildPreview(parsed, snapshot, results, byId), igdbAvailable: results !== null });
 }
 
 export async function confirmCsvImport(

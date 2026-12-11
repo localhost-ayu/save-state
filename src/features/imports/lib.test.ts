@@ -131,6 +131,24 @@ describe("buildPreview", () => {
     const preview = buildPreview(parsed, snapshot(), null);
     expect(preview.map(({ match }) => match.kind)).toEqual(["none", "none", "none", "none"]);
   });
+
+  it("matches rows with an igdb id exactly and falls back to the title search otherwise", () => {
+    const withIds: ParsedRow[] = [
+      { rowNumber: 1, row: row({ title: "Elden Ring" }), errors: [], igdbId: 119133 },
+      { rowNumber: 2, row: row({ title: "Unknown" }), errors: [], igdbId: 999 },
+      { rowNumber: 3, row: row({ title: "Celeste" }), errors: [], igdbId: 5 },
+    ];
+    const byId = new Map([
+      [119133, game(119133, "ELDEN RING")],
+      [5, game(5, "Celeste")],
+    ]);
+    const preview = buildPreview(withIds, snapshot([5]), new Map([[2, [game(7, "Unknown")]]]), byId);
+    expect(preview.map(({ match, duplicate }) => [match.kind === "matched" && match.game.igdbId, duplicate])).toEqual([
+      [119133, false],
+      [7, false],
+      [5, true],
+    ]);
+  });
 });
 
 describe("playthroughFromRow", () => {
