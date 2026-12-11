@@ -5,9 +5,9 @@ import { GameCover } from "@/features/library/components/game-cover";
 import { PlatinumTrophy } from "@/features/library/components/platinum-trophy";
 import { formatHours } from "@/features/playthroughs/lib";
 import { formatPartialDate } from "@/features/timeline/lib";
-import { mediaUrl } from "@/lib/media";
 import type { PublicProfile, PublicProfileEntry } from "../queries";
 import type { ProfileSectionId } from "../sections";
+import { ProfileCarousel } from "./profile-carousel";
 import { ReviewCard } from "./review-card";
 
 const MONTHS = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
@@ -217,20 +217,7 @@ function Gallery({ data, index }: SectionProps) {
   if (data.gallery.length === 0) return null;
   return (
     <Block index={index} title="Galeria">
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {data.gallery.map((shot) => (
-          <li key={shot.id} className="flex flex-col gap-1.5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={mediaUrl(shot.storage_path)}
-              alt={shot.caption ?? `Screenshot de ${shot.entry.game.title}`}
-              loading="lazy"
-              className="aspect-video w-full rounded-control object-cover"
-            />
-            <span className="line-clamp-1 text-xs text-muted">{shot.caption ?? shot.entry.game.title}</span>
-          </li>
-        ))}
-      </ul>
+      <ProfileCarousel shots={data.gallery} username={data.profile.username} linkGame={data.isOwner} />
     </Block>
   );
 }

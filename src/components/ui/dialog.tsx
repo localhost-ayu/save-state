@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { cn } from "@/lib/cn";
 
-type Props = { open: boolean; title: string; onClose: () => void; children: ReactNode };
+type Props = { open: boolean; title: ReactNode; onClose: () => void; wide?: boolean; children: ReactNode };
 
-export function Dialog({ open, title, onClose, children }: Props) {
+export function Dialog({ open, title, onClose, wide, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -31,7 +32,10 @@ export function Dialog({ open, title, onClose, children }: Props) {
       ref={ref}
       onClose={onClose}
       aria-labelledby={titleId}
-      className="m-auto max-h-[85vh] w-[min(40rem,calc(100vw-2rem))] overflow-y-auto rounded-card surface bg-surface-solid p-0 text-text backdrop:bg-black/70"
+      className={cn(
+        "m-auto max-h-[85vh] overflow-y-auto rounded-card surface bg-surface-solid p-0 text-text backdrop:bg-black/70",
+        wide ? "w-[min(64rem,calc(100vw-2rem))]" : "w-[min(40rem,calc(100vw-2rem))]",
+      )}
     >
       <div className="flex flex-col gap-4 p-5">
         <div className="flex items-center justify-between gap-3">
@@ -40,7 +44,7 @@ export function Dialog({ open, title, onClose, children }: Props) {
           </h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={() => ref.current?.close()}
             aria-label="Fechar"
             className="flex size-11 items-center justify-center rounded-control text-muted hover:bg-surface-raised hover:text-text"
           >

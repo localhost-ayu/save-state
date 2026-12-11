@@ -59,10 +59,10 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <Link
             href="/library"
             aria-label="Save State, ir para a biblioteca"
-            className="flex min-h-11 press items-center gap-2.5 transition"
+            className="flex min-h-11 shrink-0 press items-center gap-2.5 transition"
           >
             <SaveIcon />
-            <span className="hidden font-display text-lg font-bold sm:inline">Save State</span>
+            <span className="hidden font-display text-lg font-bold whitespace-nowrap lg:inline">Save State</span>
           </Link>
           <MobileSectionTitle />
           <Suspense fallback={<DesktopNav />}>

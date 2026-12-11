@@ -104,6 +104,9 @@ export function ProfileMenu({ username, displayName, avatarPath }: Props) {
           <Link role="menuitem" href={`/u/${username}`} className={itemClass} onClick={() => setOpen(false)}>
             Ver meu perfil
           </Link>
+          <Link role="menuitem" href="/gallery" className={itemClass} onClick={() => setOpen(false)}>
+            Galeria
+          </Link>
           <Link role="menuitem" href="/settings/profile" className={itemClass} onClick={() => setOpen(false)}>
             Editar perfil
           </Link>

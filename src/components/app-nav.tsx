@@ -17,6 +17,14 @@ const SECTIONS = [
   },
 ] as const;
 
+const GALLERY = {
+  href: "/gallery",
+  label: "Galeria",
+  icon: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5h.01",
+} as const;
+
+const DESKTOP_SECTIONS = [...SECTIONS, GALLERY];
+
 const WRAPPED = {
   href: "/wrapped",
   label: "Retrospectiva",
@@ -53,7 +61,7 @@ const NONE: IsCurrent = () => false;
 
 /** Moving right along the tabs slides content forward, moving left slides it back. */
 function direction(isCurrent: IsCurrent, index: number) {
-  const current = SECTIONS.findIndex((section) => isCurrent(section.href));
+  const current = DESKTOP_SECTIONS.findIndex((section) => isCurrent(section.href));
   if (current === -1 || current === index) return undefined;
   return [index > current ? "nav-forward" : "nav-back"];
 }
@@ -61,7 +69,7 @@ function direction(isCurrent: IsCurrent, index: number) {
 function DesktopLinks({ isCurrent, wrappedYear }: { isCurrent: IsCurrent; wrappedYear?: WrappedYear }) {
   return (
     <nav aria-label="Principal" className="hidden flex-1 gap-1 sm:flex">
-      {SECTIONS.map((section, index) => {
+      {DESKTOP_SECTIONS.map((section, index) => {
         const current = isCurrent(section.href);
         return (
           <Link
@@ -75,7 +83,9 @@ function DesktopLinks({ isCurrent, wrappedYear }: { isCurrent: IsCurrent; wrappe
             )}
           >
             <Icon path={section.icon} className="size-[18px]" />
-            {section.label}
+            <span className={section.href === GALLERY.href ? "sr-only lg:not-sr-only" : "sr-only md:not-sr-only"}>
+              {section.label}
+            </span>
             {current && (
               <ViewTransition name="nav-underline" share="pill" default="none">
                 <span aria-hidden="true" className="absolute inset-x-3 bottom-0.5 h-0.5 rounded-full bg-accent" />
@@ -101,7 +111,7 @@ function DesktopLinks({ isCurrent, wrappedYear }: { isCurrent: IsCurrent; wrappe
 }
 
 function SectionTitle({ isCurrent }: { isCurrent: IsCurrent }) {
-  const section = SECTIONS.find((item) => isCurrent(item.href));
+  const section = DESKTOP_SECTIONS.find((item) => isCurrent(item.href));
   return <span className="flex-1 font-display text-lg font-bold sm:hidden">{section?.label ?? "Save State"}</span>;
 }
 

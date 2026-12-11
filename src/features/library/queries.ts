@@ -86,7 +86,7 @@ export async function getEntryDetail(id: string) {
        review:reviews(body, is_private, updated_at),
        playthroughs(id, started_on, started_precision, finished_on, finished_precision, outcome, notes, hours),
        journal_entries(id, entry_date, title, body, content, is_private, created_at),
-       screenshots(id, storage_path, caption, journal_entry_id, is_private, width, height, created_at)`,
+       screenshots(id, storage_path, caption, journal_entry_id, is_private, show_on_profile, width, height, created_at)`,
     )
     .eq("id", id)
     .eq("user_id", user.id)

@@ -3,6 +3,7 @@ import { cache } from "react";
 import { parseTheme } from "@/features/appearance/theme";
 import { afterCursor, encodeCursor, type LibraryCursor } from "@/features/library/pagination";
 import { hoursInYear, totalHours } from "@/features/playthroughs/lib";
+import { PROFILE_CAROUSEL_SIZE, profileCarousel } from "@/features/screenshots/lib";
 import { getCurrentUser, requireUser } from "@/lib/auth";
 import { todayIso } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
@@ -112,11 +113,14 @@ export const getPublicProfile = cache(async (username: string) => {
       .limit(3),
     supabase
       .from("screenshots")
-      .select("id, storage_path, caption, entry:library_entries!inner(game:games!inner(title))")
+      .select(
+        "id, storage_path, caption, width, height, show_on_profile, created_at, entry:library_entries!inner(id, game:games!inner(title))",
+      )
       .eq("user_id", profile.id)
       .eq("is_private", false)
+      .order("show_on_profile", { ascending: false })
       .order("created_at", { ascending: false })
-      .limit(9),
+      .limit(PROFILE_CAROUSEL_SIZE),
   ]);
   for (const result of [entries, playthroughs, reviews, screenshots]) if (result.error) throw result.error;
 
@@ -184,7 +188,7 @@ export const getPublicProfile = cache(async (username: string) => {
     },
     reviews: reviews.data ?? [],
     reviewCount: reviews.count ?? 0,
-    gallery: screenshots.data ?? [],
+    gallery: profileCarousel(screenshots.data ?? []),
   };
 });
 
