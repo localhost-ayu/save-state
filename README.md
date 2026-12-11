@@ -38,7 +38,7 @@ Tools like Backloggd and MyAnimeList are great for cataloguing, but they look th
 - **Theme editor**: background color or image with dim and blur, card color and opacity, liquid glass, corner radius from square to round, accent color and font family. Text colors are computed from the background, and the color picker checks contrast before you save.
 - **Custom covers** with cropping to the card's shape.
 - **Finished gallery**: every completed game grouped by the year you finished it, with rating and hours.
-- **Passwordless sign-in**: the email brings a link and a code; open the link or type the code on the login page (handy when the email is on another device). The code only shows up if the Supabase email templates include `{{ .Token }}`.
+- **Passwordless sign-in**: the email brings a link and a code; open the link or type the code on the login page (handy when the email is on another device). The code only shows up if the Supabase "Magic link" and "Confirm signup" email templates include `{{ .Token }}`.
 - **Installable** on the phone's home screen, and you can delete your account and everything in it from the settings.
 
 ## Wrapped

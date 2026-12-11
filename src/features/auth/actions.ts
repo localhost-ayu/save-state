@@ -30,7 +30,7 @@ export async function signInWithEmail(_: LoginState, formData: FormData): Promis
     email: parsed.data.email,
     options: { emailRedirectTo: callback.toString() },
   });
-  if (error) return { status: "error", message: error.message };
+  if (error) return { status: "error", message: error.message, email: parsed.data.email };
 
   return {
     status: "sent",
