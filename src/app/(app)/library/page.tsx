@@ -4,6 +4,7 @@ import { type CSSProperties, Suspense } from "react";
 import { AddGame } from "@/features/library/components/add-game";
 import { LibraryFilters } from "@/features/library/components/library-filters";
 import { LibraryGrid } from "@/features/library/components/library-grid";
+import { LibrarySkeleton } from "@/features/library/components/skeletons";
 import { GAME_STATUSES } from "@/features/library/constants";
 import type { LibraryFilter } from "@/features/library/pagination";
 import { getLibraryCounts, getLibraryPage } from "@/features/library/queries";
@@ -64,7 +65,7 @@ export default function LibraryPage(props: PageProps<"/library">) {
   return (
     <Page>
       <div className="flex flex-col gap-5">
-        <Suspense fallback={<p className="self-start rounded-control scrim px-3 py-2 text-page">Carregando…</p>}>
+        <Suspense fallback={<LibrarySkeleton />}>
           <Library {...props} />
         </Suspense>
       </div>
