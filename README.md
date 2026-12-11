@@ -52,7 +52,7 @@ A yearly recap that opens from December 1st to January 3rd (São Paulo time). In
 
 ## Importing from CSV
 
-Bring a library from a spreadsheet or another tracker with a CSV in this format. Importing the same file again does not create duplicates.
+Bring a library from a spreadsheet or another tracker with a CSV in this format. Importing the same file again does not create duplicates. Upload it in Settings → Import: you get a preview to pick which rows come in, and you choose the right game when the IGDB match is ambiguous.
 
 ```csv
 title,platform,status,rating,platinum,ownership,started_on,finished_on,hours,review

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useCallback, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { confirmCsvImport, previewCsvImport, type CsvPreview } from "../actions";
 import { RowItem, initialPicks, type RowPick } from "./preview-row";
@@ -20,6 +20,12 @@ export function CsvImport() {
   const [result, setResult] = useState<{ imported: number; skipped: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const moved = useRef(false);
+  const focusOnMount = useCallback((node: HTMLElement | null) => {
+    if (!node || !moved.current) return;
+    moved.current = false;
+    node.focus();
+  }, []);
 
   const chosen = preview?.rows.filter((row) => row.row && !row.duplicate && picks[row.rowNumber]?.on) ?? [];
   const undecided = chosen.filter((row) => !picks[row.rowNumber].choice && row.match.kind === "ambiguous").length;
@@ -32,6 +38,7 @@ export function CsvImport() {
       const response = await previewCsvImport(formData);
       setError(response.ok ? null : response.error);
       if (!response.ok) return;
+      moved.current = true;
       setPreview(response.data);
       setPicks(initialPicks(response.data.rows));
     });
@@ -45,11 +52,14 @@ export function CsvImport() {
     startTransition(async () => {
       const response = await confirmCsvImport(input);
       setError(response.ok ? null : response.error);
-      if (response.ok) setResult(response.data);
+      if (!response.ok) return;
+      moved.current = true;
+      setResult(response.data);
     });
   }
 
   function reset() {
+    moved.current = true;
     setPreview(null);
     setResult(null);
     setError(null);
@@ -71,7 +81,7 @@ export function CsvImport() {
 
       {result ? (
         <div role="status" className="flex flex-col gap-3">
-          <p className="text-sm">
+          <p ref={focusOnMount} tabIndex={-1} className="text-sm outline-none">
             {result.imported} {result.imported === 1 ? "jogo importado" : "jogos importados"}
             {result.skipped > 0 && `, ${result.skipped} ${result.skipped === 1 ? "pulado" : "pulados"} por já existir`}.
           </p>
@@ -89,23 +99,26 @@ export function CsvImport() {
         </div>
       ) : preview ? (
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-muted">
+          <p ref={focusOnMount} tabIndex={-1} className="text-sm text-muted outline-none">
             {chosen.length} de {preview.rows.length} {preview.rows.length === 1 ? "linha" : "linhas"} para importar
             {invalid > 0 && ` · ${invalid} com erro`}
           </p>
           {!preview.igdbAvailable && <p className="text-sm">IGDB indisponível agora: os jogos entram como manuais.</p>}
-          <ul className="flex flex-col gap-2">
-            {preview.rows.map((row) => (
-              <RowItem
-                key={row.rowNumber}
-                row={row}
-                pick={picks[row.rowNumber]}
-                onChange={(next) =>
-                  setPicks((current) => ({ ...current, [row.rowNumber]: { ...current[row.rowNumber], ...next } }))
-                }
-              />
-            ))}
-          </ul>
+          <fieldset disabled={pending} className="min-w-0">
+            <legend className="sr-only">Linhas do arquivo</legend>
+            <ul className="flex flex-col gap-2">
+              {preview.rows.map((row) => (
+                <RowItem
+                  key={row.rowNumber}
+                  row={row}
+                  pick={picks[row.rowNumber]}
+                  onChange={(next) =>
+                    setPicks((current) => ({ ...current, [row.rowNumber]: { ...current[row.rowNumber], ...next } }))
+                  }
+                />
+              ))}
+            </ul>
+          </fieldset>
           {undecided > 0 && (
             <p className="text-sm">
               Escolha o jogo certo em {undecided} {undecided === 1 ? "linha" : "linhas"} ou desmarque.
@@ -125,6 +138,7 @@ export function CsvImport() {
           <label className="flex flex-1 flex-col gap-1.5 text-sm">
             Arquivo CSV
             <input
+              ref={focusOnMount}
               type="file"
               name="file"
               accept=".csv,text/csv"

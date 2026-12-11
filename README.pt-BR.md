@@ -51,7 +51,7 @@ Um resumo do ano que abre de 1º de dezembro a 3 de janeiro (horário de São Pa
 
 ## Importar de CSV
 
-Traga a biblioteca de uma planilha ou de outro site com um CSV neste formato. Importar o mesmo arquivo de novo não duplica nada.
+Traga a biblioteca de uma planilha ou de outro site com um CSV neste formato. Importar o mesmo arquivo de novo não duplica nada. Envie em Ajustes → Importar: aparece uma prévia para escolher quais linhas entram, e você escolhe o jogo certo quando o casamento com o IGDB é ambíguo.
 
 ```csv
 titulo;plataforma;status;nota;platina;posse;data_inicio;data_fim;horas;review
