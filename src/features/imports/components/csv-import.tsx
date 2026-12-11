@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { confirmCsvImport, previewCsvImport, type CsvPreview } from "../actions";
 import { RowItem, initialPicks, type RowPick } from "./preview-row";
+import { usePhaseFocus } from "./use-phase-focus";
 
 const TEMPLATE = `title,platform,status,rating,platinum,ownership,started_on,finished_on,hours,review
 Hollow Knight,Switch,completed,9.5,yes,digital,2024-02-01,2024-03,42,"Hard, but fair."
@@ -20,12 +21,7 @@ export function CsvImport() {
   const [result, setResult] = useState<{ imported: number; skipped: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const moved = useRef(false);
-  const focusOnMount = useCallback((node: HTMLElement | null) => {
-    if (!node || !moved.current) return;
-    moved.current = false;
-    node.focus();
-  }, []);
+  const { movedRef, focusOnMount } = usePhaseFocus();
 
   const chosen = preview?.rows.filter((row) => row.row && !row.duplicate && picks[row.rowNumber]?.on) ?? [];
   const undecided = chosen.filter((row) => !picks[row.rowNumber].choice && row.match.kind === "ambiguous").length;
@@ -38,7 +34,7 @@ export function CsvImport() {
       const response = await previewCsvImport(formData);
       setError(response.ok ? null : response.error);
       if (!response.ok) return;
-      moved.current = true;
+      movedRef.current = true;
       setPreview(response.data);
       setPicks(initialPicks(response.data.rows));
     });
@@ -53,13 +49,13 @@ export function CsvImport() {
       const response = await confirmCsvImport(input);
       setError(response.ok ? null : response.error);
       if (!response.ok) return;
-      moved.current = true;
+      movedRef.current = true;
       setResult(response.data);
     });
   }
 
   function reset() {
-    moved.current = true;
+    movedRef.current = true;
     setPreview(null);
     setResult(null);
     setError(null);
