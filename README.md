@@ -106,6 +106,17 @@ Paste your Steam profile link (`steamcommunity.com/id/<name>` or `/profiles/<id>
 - **Sync again**: updates only the Steam hours of games already imported (or already in your library through IGDB) and lists new games to import.
 - **Duplicates**: the same rules as the CSV import, plus the Steam app id.
 
+## RetroAchievements
+
+Tell Save State your RetroAchievements username and sync to bring in your progress on every game you have unlocked something in.
+
+- **Matching**: RetroAchievements has no IGDB id, so each game is suggested by title and console (ignoring case, accents, punctuation and "The", so "Legend of Zelda, The" finds "The Legend of Zelda"). Nothing is linked until you confirm, and you can pick another game from your library or unlink it later.
+- **Console**: a suggestion on the same platform as the library entry (or, when the entry has none, one of the game's platforms) comes first; a title match on another console is still offered, marked as not exact. Hacks and subsets keep their tags, so they are not suggested for the original game.
+- **Progress**: unlocked achievements out of the set's total, hardcore unlocks apart, and the highest award: Beaten (softcore or hardcore), Completed (every achievement in softcore) or Mastered (every achievement in hardcore).
+- **Platinum**: Mastered is a badge of its own and never marks the platinum check; you decide.
+- **Sync again**: refreshes the progress of every game, linked or not. Games already linked keep their link.
+- **Privacy**: your RetroAchievements username is visible only to you. On a public profile, the progress of linked games is public like the rest of the library.
+
 ## Roadmap
 
 Live at [savestate.grazzioli.dev](https://savestate.grazzioli.dev). Coming next:
@@ -132,13 +143,14 @@ cp .env.example .env.local
 
 Fill in `.env.local`:
 
-| Variable                                                                                  | Where to get it                                                                           |
-| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys, or the output of `npm run db:start`               |
-| `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET`                                                    | Create an application at [dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps) |
-| `STEAM_WEB_API_KEY`                                                                       | [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey)                    |
+| Variable                                                                                  | Where to get it                                                                                      |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys, or the output of `npm run db:start`                          |
+| `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET`                                                    | Create an application at [dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps)            |
+| `STEAM_WEB_API_KEY`                                                                       | [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey)                               |
+| `RA_API_KEY`                                                                              | Web API key under Settings → Keys on [retroachievements.org](https://retroachievements.org/settings) |
 
-IGDB is optional: without the keys, search is turned off but manual entry still works. The Steam key is optional too: without it, the Steam import is hidden.
+IGDB is optional: without the keys, search is turned off but manual entry still works. The Steam and RetroAchievements keys are optional too: without them, those integrations are hidden.
 
 ### Database
 
@@ -211,6 +223,6 @@ npm run docker:up
 
 [PolyForm Noncommercial 1.0.0](LICENSE). You can use, study and modify it for noncommercial purposes, as long as you keep the required notices and credit the author. For a commercial license, use the form linked in the `LICENSE`.
 
-Game data provided by [IGDB](https://www.igdb.com). Save State is a personal project with no affiliation with Sony, Nintendo, Microsoft, Valve, IGDB, Twitch or any publisher. Names, covers and trademarks belong to their owners.
+Game data provided by [IGDB](https://www.igdb.com). Achievement progress provided by [RetroAchievements](https://retroachievements.org). Save State is a personal project with no affiliation with Sony, Nintendo, Microsoft, Valve, IGDB, Twitch, RetroAchievements or any publisher. Names, covers and trademarks belong to their owners.
 
 Made by [Nathã Grazzioli (localhost-ayu)](https://github.com/localhost-ayu) · natha@grazzioli.dev

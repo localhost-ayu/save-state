@@ -42,6 +42,10 @@ export default function PrivacyPage() {
             <strong>Steam:</strong> se você conectar, o SteamID e as horas de jogo de cada jogo importado.
           </li>
           <li>
+            <strong>RetroAchievements:</strong> se você conectar, o seu usuário RA e o progresso de conquistas dos jogos
+            vinculados.
+          </li>
+          <li>
             <strong>Registros técnicos:</strong> a hospedagem registra dados como endereço IP e horário de acesso para
             segurança e funcionamento.
           </li>
@@ -79,6 +83,9 @@ export default function PrivacyPage() {
           <li>
             <strong>Valve (Steam):</strong> recebe o SteamID que você informar, só quando você importa ou sincroniza
             seus jogos.
+          </li>
+          <li>
+            <strong>RetroAchievements:</strong> recebe o usuário RA que você informar, só quando você sincroniza.
           </li>
         </ul>
         <p>

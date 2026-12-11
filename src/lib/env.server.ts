@@ -6,6 +6,7 @@ const serverSchema = z.object({
   IGDB_CLIENT_ID: z.string().optional(),
   IGDB_CLIENT_SECRET: z.string().optional(),
   STEAM_WEB_API_KEY: z.string().optional(),
+  RA_API_KEY: z.string().optional(),
 });
 
 type ServerEnv = z.infer<typeof serverSchema>;
@@ -29,4 +30,10 @@ export function steamApiKey() {
   const { STEAM_WEB_API_KEY } = serverEnv();
   if (!STEAM_WEB_API_KEY) throw new Error("Steam não configurada: defina STEAM_WEB_API_KEY");
   return STEAM_WEB_API_KEY;
+}
+
+export function retroApiKey() {
+  const { RA_API_KEY } = serverEnv();
+  if (!RA_API_KEY) throw new Error("RetroAchievements não configurado: defina RA_API_KEY");
+  return RA_API_KEY;
 }
