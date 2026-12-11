@@ -40,7 +40,7 @@ export async function signIn(page: Page) {
   await visit(page, "/login");
   await page.getByLabel("E-mail").fill(email);
   await page.getByRole("button", { name: "Receber link de acesso" }).click();
-  await expect(page.getByText(`Enviamos um link de acesso para ${email}.`)).toBeVisible();
+  await expect(page.getByText(`Enviamos um link e um código de acesso para ${email}.`)).toBeVisible();
 
   await page.goto(await magicLink(email));
   await expect(page).toHaveURL(/\/library$/);
