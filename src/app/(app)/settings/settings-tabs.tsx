@@ -1,0 +1,53 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Suspense, ViewTransition } from "react";
+import { cn } from "@/lib/cn";
+
+const TABS = [
+  { href: "/settings/profile", label: "Perfil" },
+  { href: "/settings/appearance", label: "Aparência" },
+] as const;
+
+function Tabs({ pathname }: { pathname: string | null }) {
+  const current = TABS.findIndex((tab) => tab.href === pathname);
+  return (
+    <nav aria-label="Ajustes" className="flex gap-1 rounded-control surface p-1 text-text">
+      {TABS.map((tab, index) => {
+        const active = index === current;
+        return (
+          <Link
+            key={tab.href}
+            href={tab.href}
+            aria-current={active ? "page" : undefined}
+            transitionTypes={current === -1 || active ? undefined : [index > current ? "nav-forward" : "nav-back"]}
+            className={cn(
+              "relative flex min-h-11 press items-center rounded-control px-4 text-sm transition",
+              active ? "font-semibold text-accent-fill-contrast" : "text-muted hover:bg-surface-raised hover:text-text",
+            )}
+          >
+            {active && (
+              <ViewTransition name="settings-pill" share="pill" default="none">
+                <span aria-hidden="true" className="absolute inset-0 rounded-control bg-accent-fill" />
+              </ViewTransition>
+            )}
+            <span className="relative">{tab.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function LiveTabs() {
+  return <Tabs pathname={usePathname()} />;
+}
+
+export function SettingsTabs() {
+  return (
+    <Suspense fallback={<Tabs pathname={null} />}>
+      <LiveTabs />
+    </Suspense>
+  );
+}

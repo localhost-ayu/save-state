@@ -61,7 +61,7 @@ export function LibraryGrid({ page, status, search }: Props) {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+      <div className="grid stagger grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
         {entries.map((entry, index) => (
           <GameCard key={entry.id} entry={entry} slot={index + 1} />
         ))}

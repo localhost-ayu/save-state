@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
+import { type CSSProperties, Suspense } from "react";
 import { AddGame } from "@/features/library/components/add-game";
 import { LibraryFilters } from "@/features/library/components/library-filters";
 import { LibraryGrid } from "@/features/library/components/library-grid";
 import { GAME_STATUSES } from "@/features/library/constants";
 import type { LibraryFilter } from "@/features/library/pagination";
 import { getLibraryCounts, getLibraryPage } from "@/features/library/queries";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Biblioteca" };
 
@@ -31,11 +32,13 @@ async function Library({ searchParams }: PageProps<"/library">) {
       <div className="flex flex-wrap items-baseline gap-3">
         <h1 className="font-display text-3xl font-bold">Biblioteca</h1>
         <span className="rounded-[6px] scrim px-2 py-0.5 font-label text-xs text-page-muted">
-          {total} {total === 1 ? "JOGO" : "JOGOS"}
+          <span aria-hidden="true" className="roll" style={{ "--num": total } as CSSProperties} />
+          <span className="sr-only">{total}</span> {total === 1 ? "JOGO" : "JOGOS"}
         </span>
         <Link
           href="/library/finished"
-          className="ml-auto rounded-control scrim px-3 py-1.5 text-sm text-page-muted hover:text-page"
+          transitionTypes={["nav-forward"]}
+          className="ml-auto inline-flex min-h-11 press items-center rounded-control scrim px-3 text-sm text-page-muted transition hover:text-page"
         >
           Galeria de finalizados →
         </Link>
@@ -59,10 +62,12 @@ async function Library({ searchParams }: PageProps<"/library">) {
 
 export default function LibraryPage(props: PageProps<"/library">) {
   return (
-    <div className="flex flex-col gap-5">
-      <Suspense fallback={<p className="self-start rounded-control scrim px-3 py-2 text-page">Carregando…</p>}>
-        <Library {...props} />
-      </Suspense>
-    </div>
+    <Page>
+      <div className="flex flex-col gap-5">
+        <Suspense fallback={<p className="self-start rounded-control scrim px-3 py-2 text-page">Carregando…</p>}>
+          <Library {...props} />
+        </Suspense>
+      </div>
+    </Page>
   );
 }

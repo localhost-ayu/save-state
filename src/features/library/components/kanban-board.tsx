@@ -387,7 +387,7 @@ export function KanbanBoard({ entries }: { entries: LibraryEntry[] }) {
       <div
         role="tablist"
         aria-label="Colunas"
-        className="flex gap-0.5 overflow-x-auto rounded-card scrim p-1 sm:hidden"
+        className="flex snap-row gap-0.5 overflow-x-auto rounded-card scrim p-1 sm:hidden"
       >
         {GAME_STATUSES.map((status) => (
           <button
@@ -396,7 +396,7 @@ export function KanbanBoard({ entries }: { entries: LibraryEntry[] }) {
             role="tab"
             aria-selected={mobileColumn === status}
             onClick={() => setMobileColumn(status)}
-            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-control px-3 text-sm text-page aria-selected:bg-accent-fill aria-selected:font-semibold aria-selected:text-accent-fill-contrast"
+            className="flex min-h-11 shrink-0 press items-center gap-1.5 rounded-control px-3 text-sm text-page transition aria-selected:bg-accent-fill aria-selected:font-semibold aria-selected:text-accent-fill-contrast"
           >
             <StatusIcon status={status} />
             {STATUS_LABELS[status]}
@@ -437,7 +437,7 @@ export function KanbanBoard({ entries }: { entries: LibraryEntry[] }) {
 
       <DragOverlay>
         {activeEntry && (
-          <div className={cn(CARD_CLASS, "cursor-grabbing shadow-2xl ring-2 ring-accent")}>
+          <div className={cn(CARD_CLASS, "scale-[1.04] -rotate-2 cursor-grabbing shadow-2xl ring-2 ring-accent")}>
             <CardContent entry={activeEntry} density={density} />
           </div>
         )}
