@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactElement } from "react";
+import type { FontOption } from "@/features/appearance/theme";
 import type { WrappedGame } from "./lib";
 import type { WrappedPage } from "./queries";
 import {
@@ -20,7 +21,7 @@ type ImageProps = { data: WrappedPage; covers: Cover[]; colors: ShareColors };
 
 const numberFormat = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 
-const label = (size: number, color: string): CSSProperties => ({
+export const label = (size: number, color: string): CSSProperties => ({
   fontFamily: "label",
   fontSize: size,
   lineHeight: 1,
@@ -28,7 +29,7 @@ const label = (size: number, color: string): CSSProperties => ({
   color,
 });
 
-const heading = (size: number, lineHeight = 1): CSSProperties => ({
+export const heading = (size: number, lineHeight = 1): CSSProperties => ({
   fontFamily: "heading",
   fontSize: size,
   lineHeight,
@@ -44,7 +45,7 @@ function SaveIcon({ size, color }: { size: number; color: string }) {
   );
 }
 
-function Brand({ size, colors }: { size: number; colors: ShareColors }) {
+export function Brand({ size, colors }: { size: number; colors: ShareColors }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: size * 0.55, ...label(size, colors.text) }}>
       <SaveIcon size={size * 1.7} color={colors.text} />
@@ -254,8 +255,8 @@ function Og({ data, covers, colors }: ImageProps) {
   );
 }
 
-async function fonts(data: WrappedPage) {
-  const { heading, body, label } = shareFonts(data.profile.theme.font);
+export async function imageFonts(font: FontOption) {
+  const { heading, body, label } = shareFonts(font);
   const named = [
     { name: "heading", font: heading },
     { name: "body", font: body },
@@ -268,20 +269,30 @@ async function fonts(data: WrappedPage) {
   });
 }
 
+type ImageOptions = ConstructorParameters<typeof ImageResponse>[1];
+
+/** Buffers the render so a failure surfaces here, where the caller can retry without remote images. */
+export async function renderImage(element: ReactElement, options: ImageOptions) {
+  // An empty list disables the renderer's bundled fallback font, so a failed font download would break the image.
+  const fonts = options?.fonts?.length ? options.fonts : undefined;
+  const response = new ImageResponse(element, { ...options, fonts });
+  return new Response(await response.arrayBuffer(), { headers: response.headers });
+}
+
 export async function wrappedImage(data: WrappedPage, format: ShareFormat) {
   const games = data.wrapped.topFive;
-  const [sources, fontList] = await Promise.all([
+  const [sources, fonts] = await Promise.all([
     Promise.all(games.map((game) => fetchImageDataUrl(coverSource(game)))),
-    fonts(data),
+    imageFonts(data.profile.theme.font),
   ]);
   const Layout = format === "story" ? Story : Og;
   const colors = shareColors(data.profile.theme);
 
-  const render = async (covers: Cover[]) => {
-    const element = <Layout data={data} covers={covers} colors={colors} />;
-    const response = new ImageResponse(element, { ...(format === "story" ? STORY_SIZE : OG_SIZE), fonts: fontList });
-    return new Response(await response.arrayBuffer(), { headers: response.headers });
-  };
+  const render = (covers: Cover[]) =>
+    renderImage(<Layout data={data} covers={covers} colors={colors} />, {
+      ...(format === "story" ? STORY_SIZE : OG_SIZE),
+      fonts,
+    });
 
   try {
     return await render(games.map((game, index) => ({ game, src: sources[index] })));

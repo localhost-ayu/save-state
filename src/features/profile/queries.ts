@@ -50,7 +50,7 @@ export async function getMyProfileSettings() {
 
 export type MyProfileSettings = Awaited<ReturnType<typeof getMyProfileSettings>>;
 
-export async function getPublicProfile(username: string) {
+export const getPublicProfile = cache(async (username: string) => {
   const viewer = await getCurrentUser();
   const supabase = await createClient();
 
@@ -167,7 +167,7 @@ export async function getPublicProfile(username: string) {
     reviews: reviews.data ?? [],
     gallery: screenshots.data ?? [],
   };
-}
+});
 
 export type PublicProfile = NonNullable<Awaited<ReturnType<typeof getPublicProfile>>>;
 export type PublicProfileEntry = PublicProfile["favorites"][number];

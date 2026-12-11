@@ -14,7 +14,16 @@ const MONTHS = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "
 
 export async function generateMetadata({ params }: PageProps<"/u/[username]">): Promise<Metadata> {
   const { username } = await params;
-  return { title: `@${username}` };
+  const data = await getPublicProfile(username);
+  if (!data) return { title: `@${username}`, robots: { index: false } };
+  const { profile, totals } = data;
+  return {
+    title: profile.display_name ? `${profile.display_name} (@${profile.username})` : `@${profile.username}`,
+    description:
+      profile.tagline ??
+      `${totals.games} jogos, ${totals.finished} finalizados e ${totals.platinums} platinas no Save State.`,
+    robots: profile.is_public ? undefined : { index: false },
+  };
 }
 
 function host(url: string) {

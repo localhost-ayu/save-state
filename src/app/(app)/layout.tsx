@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -7,6 +8,8 @@ import { getMyTheme } from "@/features/appearance/queries";
 import { ProfileMenu } from "@/features/profile/components/profile-menu";
 import { getMyProfileSummary } from "@/features/profile/queries";
 import { availableWrappedYear } from "@/features/wrapped/lib";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 async function UserTheme() {
   const theme = await getMyTheme();
