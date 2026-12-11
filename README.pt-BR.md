@@ -38,6 +38,7 @@ Backloggd e MyAnimeList são ótimos para catalogar, mas são iguais para todo m
 - **Editor de tema**: cor ou imagem de fundo com escurecimento e desfoque, cor e opacidade dos cards, liquid glass, cantos de retos a arredondados, cor de destaque e tipografia. As cores de texto são calculadas a partir do fundo, e o seletor de cor confere o contraste antes de salvar.
 - **Capas personalizadas** com recorte no formato do card.
 - **Galeria de finalizados**: todos os jogos zerados, agrupados pelo ano em que você terminou, com nota e horas.
+- **Login sem senha**: o e-mail traz um link e um código; abra o link ou digite o código na tela de login (útil quando o e-mail está em outro aparelho). O código só aparece se os templates de e-mail "Magic link" e "Confirm signup" do Supabase tiverem `{{ .Token }}`.
 - **Instalável** na tela inicial do celular, e você pode excluir sua conta e tudo o que há nela pelos ajustes.
 
 ## Retrospectiva
