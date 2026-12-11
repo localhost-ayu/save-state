@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { EntryDetail } from "@/features/library/queries";
 import { removeMedia, resizeImage, uploadMedia } from "@/features/media/image";
 import { formatPartialDate } from "@/features/timeline/lib";
 import { mediaUrl } from "@/lib/media";
-import { addScreenshot, deleteScreenshot, updateScreenshot } from "../actions";
+import { addScreenshot, deleteScreenshot, updateScreenshot, updateScreenshots } from "../actions";
 
 type Screenshot = EntryDetail["screenshots"][number];
 type JournalOption = { id: string; label: string };
@@ -39,6 +39,43 @@ function JournalSelect({
         ))}
       </select>
     </label>
+  );
+}
+
+function ProfileToggle({ shot }: { shot: Screenshot }) {
+  const [checked, setChecked] = useOptimistic(shot.show_on_profile);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  if (shot.is_private) return <span className="text-xs text-muted">Privada, fica fora do perfil</span>;
+
+  function toggle(showOnProfile: boolean) {
+    setError(null);
+    startTransition(async () => {
+      setChecked(showOnProfile);
+      const result = await updateScreenshots({ ids: [shot.id], showOnProfile });
+      if (!result.ok) setError(result.error);
+    });
+  }
+
+  return (
+    <>
+      <label className="flex min-h-11 items-center gap-2 text-xs">
+        <input
+          type="checkbox"
+          checked={checked}
+          disabled={pending}
+          onChange={(event) => toggle(event.target.checked)}
+          className="size-4 accent-[var(--accent)]"
+        />
+        Mostrar no perfil
+      </label>
+      {error && (
+        <p role="alert" className="text-xs font-medium">
+          {error}
+        </p>
+      )}
+    </>
   );
 }
 
@@ -193,7 +230,7 @@ export function ScreenshotSection({
       {screenshots.length > 0 && (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {screenshots.map((shot) => (
-            <li key={shot.id}>
+            <li key={shot.id} className="flex flex-col">
               <button
                 type="button"
                 onClick={() => setSelected(shot)}
@@ -208,6 +245,7 @@ export function ScreenshotSection({
                 />
                 {shot.caption && <span className="line-clamp-2 text-xs text-muted">{shot.caption}</span>}
               </button>
+              <ProfileToggle shot={shot} />
             </li>
           ))}
         </ul>
