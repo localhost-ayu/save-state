@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter, Instrument_Serif, JetBrains_Mono, Space_Grotesk } from "next/font/google";
-import { SiteFooter } from "@/components/site-footer";
 import { TouchActive } from "@/components/touch-active";
 import { ThemeStyle } from "@/features/appearance/components/theme-style";
 import { DEFAULT_THEME } from "@/features/appearance/theme";
@@ -39,7 +38,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeStyle theme={DEFAULT_THEME} />
         <TouchActive />
         {children}
-        <SiteFooter />
       </body>
     </html>
   );
