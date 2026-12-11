@@ -52,6 +52,13 @@ A yearly recap that opens from December 1st to January 3rd (São Paulo time). In
 - **Share image**: the last slide shows the story image (1080×1920) with Share (Web Share API, when the device can share files) and Download. It is served at `/u/<username>/wrapped/<year>/story`, for the owner or for public profiles. Public recaps also get a 1200×630 Open Graph image. Both use the owner's theme colors and font; a cover that fails to load becomes the empty floppy placeholder.
 - **Motion**: slides follow the drag, numbers roll and the month timeline plays on its own. With reduced motion turned on, slides only fade, numbers show their final value and the timeline opens on the busiest month and changes only when you tap a month.
 
+## Data export
+
+`GET /api/export?format=json|csv` downloads your own data, built on demand and never stored. Signed-out requests get a 401.
+
+- **JSON**: account email, profile, theme, library, the catalog games you use, playthroughs, reviews, journal, screenshot metadata and Wrapped picks. Images are not embedded: `media.files` lists every Storage path with a signed URL that lasts 7 days (`media.expiresAt`).
+- **CSV**: one row per library entry with title, platform, status, rating, platinum, ownership, total hours and the start and end of the latest playthrough (by finish date, then start date). Dates keep their precision (`2025`, `2025-03`, `2025-03-14`). UTF-8 with BOM so Excel opens accents correctly; text cells starting with `=`, `+`, `-`, `@`, tab or carriage return get a leading `'` so spreadsheets never run them as formulas.
+
 ## Screenshots
 
 |                                   Kanban                                    |                                     Game page                                     |

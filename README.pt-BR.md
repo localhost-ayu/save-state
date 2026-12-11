@@ -51,6 +51,13 @@ Um resumo do ano que abre de 1º de dezembro a 3 de janeiro (horário de São Pa
 - **Imagem para compartilhar**: o último slide mostra a imagem de story (1080×1920) com Compartilhar (Web Share API, quando o aparelho compartilha arquivos) e Baixar. Ela fica em `/u/<username>/wrapped/<ano>/story`, para a dona ou para perfis públicos. A retrospectiva pública também ganha uma imagem Open Graph de 1200×630. As duas usam as cores e a fonte do tema; capa que não carrega vira o disquete vazio.
 - **Movimento**: os slides acompanham o arraste, os números rolam e a linha do tempo dos meses anda sozinha. Com movimento reduzido ligado, os slides só aparecem com fade, os números já mostram o valor final e a linha do tempo abre no mês com mais horas e só muda quando você toca num mês.
 
+## Exportar dados
+
+`GET /api/export?format=json|csv` baixa os seus dados, gerados na hora e nunca guardados. Sem login, a resposta é 401. No app, fica em Ajustes → Perfil.
+
+- **JSON**: e-mail da conta, perfil, tema, biblioteca, os jogos do catálogo que você usa, jornadas, reviews, diário, metadados das screenshots e as escolhas da Retrospectiva. As imagens não vão no arquivo: `media.files` lista cada caminho do Storage com uma URL assinada que vale 7 dias (`media.expiresAt`).
+- **CSV**: uma linha por jogo da biblioteca com título, plataforma, status, nota, platina, posse, horas totais e início e fim da jornada mais recente (pela data de fim, depois pela de início). As datas mantêm a precisão (`2025`, `2025-03`, `2025-03-14`). UTF-8 com BOM para o Excel abrir os acentos certos; células de texto que começam com `=`, `+`, `-`, `@`, tab ou retorno de carro ganham um `'` na frente, para a planilha nunca rodá-las como fórmula.
+
 ## Prints
 
 |                                  Kanban                                  |                                    Página do jogo                                     |
