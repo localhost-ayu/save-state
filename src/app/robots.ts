@@ -6,7 +6,18 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/library", "/board", "/timeline", "/roulette", "/settings", "/games", "/wrapped", "/api", "/auth"],
+      disallow: [
+        "/library",
+        "/board",
+        "/timeline",
+        "/roulette",
+        "/gallery",
+        "/settings",
+        "/games",
+        "/wrapped",
+        "/api",
+        "/auth",
+      ],
     },
     sitemap: new URL("/sitemap.xml", publicEnv.NEXT_PUBLIC_SITE_URL).href,
   };
