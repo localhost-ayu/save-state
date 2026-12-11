@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { retroApiKey, serverEnv } from "@/lib/env.server";
+import { retroApiKey } from "@/lib/env.server";
 
 const API_URL = "https://retroachievements.org/API";
 const PAGE_SIZE = 500;
@@ -34,7 +34,7 @@ export type RetroProfile = { username: string; ulid: string };
 export type RawRetroGame = z.infer<typeof progressSchema>["Results"][number];
 
 export function isRetroAvailable() {
-  return Boolean(serverEnv().RA_API_KEY);
+  return Boolean(process.env.RA_API_KEY);
 }
 
 async function call(method: string, params: Record<string, string>) {

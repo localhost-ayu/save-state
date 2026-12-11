@@ -8,13 +8,15 @@ import { cn } from "@/lib/cn";
 const TABS = [
   { href: "/settings/profile", label: "Perfil" },
   { href: "/settings/appearance", label: "Aparência" },
+  { href: "/settings/retroachievements", label: "Retro" },
 ] as const;
 
-function Tabs({ pathname }: { pathname: string | null }) {
-  const current = TABS.findIndex((tab) => tab.href === pathname);
+function Tabs({ pathname, retro }: { pathname: string | null; retro: boolean }) {
+  const tabs = retro ? TABS : TABS.filter((tab) => tab.href !== "/settings/retroachievements");
+  const current = tabs.findIndex((tab) => tab.href === pathname);
   return (
     <nav aria-label="Ajustes" className="flex gap-1 rounded-control surface p-1 text-text">
-      {TABS.map((tab, index) => {
+      {tabs.map((tab, index) => {
         const active = index === current;
         return (
           <Link
@@ -40,14 +42,14 @@ function Tabs({ pathname }: { pathname: string | null }) {
   );
 }
 
-function LiveTabs() {
-  return <Tabs pathname={usePathname()} />;
+function LiveTabs({ retro }: { retro: boolean }) {
+  return <Tabs pathname={usePathname()} retro={retro} />;
 }
 
-export function SettingsTabs() {
+export function SettingsTabs({ retro }: { retro: boolean }) {
   return (
-    <Suspense fallback={<Tabs pathname={null} />}>
-      <LiveTabs />
+    <Suspense fallback={<Tabs pathname={null} retro={retro} />}>
+      <LiveTabs retro={retro} />
     </Suspense>
   );
 }

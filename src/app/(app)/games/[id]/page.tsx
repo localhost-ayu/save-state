@@ -8,7 +8,10 @@ import { CoverEditor } from "@/features/library/components/cover-editor";
 import { EntryEditor } from "@/features/library/components/entry-editor";
 import { getEntryDetail } from "@/features/library/queries";
 import { PlaythroughSection } from "@/features/playthroughs/components/playthrough-section";
+import { RetroProgress } from "@/features/retro/components/retro-progress";
+import { getRetroProgress } from "@/features/retro/queries";
 import { ScreenshotSection } from "@/features/screenshots/components/screenshot-section";
+import { isRetroAvailable } from "@/lib/integrations/retroachievements/client";
 import { todayIso } from "@/lib/dates";
 import { Page } from "@/components/page";
 
@@ -20,7 +23,7 @@ function Panel({ children }: { children: ReactNode }) {
 
 async function GameDetail({ params }: PageProps<"/games/[id]">) {
   const { id } = await params;
-  const entry = await getEntryDetail(id);
+  const [entry, retro] = await Promise.all([getEntryDetail(id), isRetroAvailable() ? getRetroProgress(id) : null]);
   if (!entry) notFound();
 
   const { game } = entry;
@@ -58,6 +61,11 @@ async function GameDetail({ params }: PageProps<"/games/[id]">) {
         <Panel>
           <EntryEditor entry={entry} />
         </Panel>
+        {retro && (
+          <Panel>
+            <RetroProgress entryId={entry.id} progress={retro} isPlatinum={entry.is_platinum} />
+          </Panel>
+        )}
         <Panel>
           <PlaythroughSection entryId={entry.id} playthroughs={entry.playthroughs} />
         </Panel>
