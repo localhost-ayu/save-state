@@ -1,4 +1,6 @@
+import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
+import { buttonClass } from "@/components/ui/button";
 import { GameCover } from "@/features/library/components/game-cover";
 import { PlatinumTrophy } from "@/features/library/components/platinum-trophy";
 import { formatHours } from "@/features/playthroughs/lib";
@@ -6,6 +8,7 @@ import { formatPartialDate } from "@/features/timeline/lib";
 import { mediaUrl } from "@/lib/media";
 import type { PublicProfile, PublicProfileEntry } from "../queries";
 import type { ProfileSectionId } from "../sections";
+import { ReviewCard } from "./review-card";
 
 const MONTHS = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
 
@@ -190,26 +193,21 @@ function FinishedYear({ data, index }: SectionProps) {
 }
 
 function Reviews({ data, index }: SectionProps) {
-  const [latest, ...others] = data.reviews;
-  if (!latest) return null;
+  if (data.reviews.length === 0) return null;
   return (
     <Block index={index} title="Reviews recentes">
-      <article className="flex flex-col gap-2">
-        <h3 className="font-display text-lg font-bold">{latest.entry.game.title}</h3>
-        <p className="line-clamp-5 text-[15px] leading-relaxed whitespace-pre-line">{latest.body}</p>
-        <time className="font-label text-[11px] text-muted" dateTime={latest.updated_at}>
-          {formatPartialDate({ date: latest.updated_at.slice(0, 10), precision: "day" }).toUpperCase()}
-        </time>
-      </article>
-      {others.length > 0 && (
-        <ul className="flex flex-col gap-2 border-t border-border pt-3">
-          {others.map((review) => (
-            <li key={review.entry.id} className="flex flex-col gap-0.5">
-              <span className="text-sm font-semibold">{review.entry.game.title}</span>
-              <span className="line-clamp-2 text-sm text-muted">{review.body}</span>
-            </li>
-          ))}
-        </ul>
+      {data.reviews.map((review) => (
+        <ReviewCard
+          key={review.entry.id}
+          review={review}
+          heading="h3"
+          className="rounded-[calc(var(--card-radius)*0.6)] bg-surface-raised p-4"
+        />
+      ))}
+      {data.reviewCount > data.reviews.length && (
+        <Link href={`/u/${data.profile.username}/reviews`} className={buttonClass("secondary", "self-start")}>
+          Ver todas as {data.reviewCount} reviews
+        </Link>
       )}
     </Block>
   );

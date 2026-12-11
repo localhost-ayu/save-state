@@ -18,8 +18,8 @@ export function encodeCursor(entry: { updated_at: string; id: string }) {
   return `${entry.updated_at}|${entry.id}`;
 }
 
-export function afterCursor({ updatedAt, id }: LibraryCursor) {
-  return `updated_at.lt."${updatedAt}",and(updated_at.eq."${updatedAt}",id.lt.${id})`;
+export function afterCursor({ updatedAt, id }: LibraryCursor, idColumn = "id") {
+  return `updated_at.lt."${updatedAt}",and(updated_at.eq."${updatedAt}",${idColumn}.lt.${id})`;
 }
 
 export function escapeLike(term: string) {
