@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LoginForm } from "@/features/auth/components/login-form";
+import { Landing } from "@/features/landing/components/landing";
 
 export const metadata: Metadata = { title: "Entrar" };
 
@@ -20,14 +21,12 @@ async function LoginFormWithRedirect({ searchParams }: PageProps<"/login">) {
 
 export default function LoginPage(props: PageProps<"/login">) {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-4 py-12">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-display text-2xl font-semibold">Entrar</h1>
-        <p className="text-sm text-muted">Sem senha: você recebe um link por e-mail.</p>
-      </div>
-      <Suspense fallback={<LoginForm />}>
-        <LoginFormWithRedirect {...props} />
-      </Suspense>
-    </main>
+    <Landing
+      login={
+        <Suspense fallback={<LoginForm />}>
+          <LoginFormWithRedirect {...props} />
+        </Suspense>
+      }
+    />
   );
 }

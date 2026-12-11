@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { GameCover } from "@/features/library/components/game-cover";
 import { PlatinumTrophy } from "@/features/library/components/platinum-trophy";
 import { formatHours } from "@/features/playthroughs/lib";
@@ -12,7 +12,7 @@ const MONTHS = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "
 function Block({ index, title, children }: { index: number; title: string; children: ReactNode }) {
   const id = `section-${index}`;
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-3.5 rounded-card surface p-5 text-text">
+    <section aria-labelledby={id} className="flex reveal flex-col gap-3.5 rounded-card surface p-5 text-text">
       <h2 id={id} className="flex items-center gap-2 font-label text-xs font-bold tracking-[0.12em] uppercase">
         <span className="text-muted">{String(index).padStart(2, "0")}</span>
         {title}
@@ -97,25 +97,34 @@ function YearStats({ data, index }: SectionProps) {
   const tiles = [
     { label: `Horas em ${data.year}`, value: data.stats.hoursYear ? formatHours(data.stats.hoursYear) : null },
     { label: "Horas no total", value: data.stats.hoursTotal ? formatHours(data.stats.hoursTotal) : null },
-    { label: `Finalizados em ${data.year}`, value: String(data.stats.finished) },
-    { label: "Platinas", value: String(data.stats.platinums) },
-    { label: "Jogando", value: String(data.stats.playing) },
-    { label: "No backlog", value: String(data.stats.backlog) },
+    { label: `Finalizados em ${data.year}`, value: data.stats.finished },
+    { label: "Platinas", value: data.stats.platinums },
+    { label: "Jogando", value: data.stats.playing },
+    { label: "No backlog", value: data.stats.backlog },
   ];
   return (
     <Block index={index} title={`Números de ${data.year}`}>
-      <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-        {tiles.map((tile) => (
+      <dl className="grid stagger grid-cols-2 gap-2.5 sm:grid-cols-3">
+        {tiles.map((tile, i) => (
           <div
             key={tile.label}
-            className="flex flex-col-reverse gap-0.5 rounded-[calc(var(--card-radius)*0.6)] bg-surface-raised p-3.5"
+            className={`flex flex-col-reverse gap-0.5 rounded-[calc(var(--card-radius)*0.6)] p-3.5 ${
+              i === 0 && tile.value != null ? "bg-accent-fill text-accent-fill-contrast" : "bg-surface-raised"
+            }`}
           >
-            <dt className="text-[13px] text-muted">
+            <dt className={`text-[13px] ${i === 0 && tile.value != null ? "" : "text-muted"}`}>
               {tile.label}
-              {!tile.value && data.isOwner && ` · ${hint}`}
+              {tile.value == null && data.isOwner && ` · ${hint}`}
             </dt>
-            <dd className={`font-display text-[1.75rem] font-bold ${tile.value ? "" : "text-muted"}`}>
-              {tile.value ?? "—"}
+            <dd className={`font-display text-[1.75rem] font-bold ${tile.value != null ? "" : "text-muted"}`}>
+              {typeof tile.value === "number" ? (
+                <>
+                  <span aria-hidden="true" className="roll" style={{ "--num": tile.value } as CSSProperties} />
+                  <span className="sr-only">{tile.value}</span>
+                </>
+              ) : (
+                (tile.value ?? "—")
+              )}
             </dd>
           </div>
         ))}

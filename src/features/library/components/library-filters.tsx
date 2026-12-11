@@ -1,5 +1,6 @@
 import type { Route } from "next";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { cn } from "@/lib/cn";
 import { GAME_STATUSES, STATUS_LABELS } from "../constants";
 import { CheckIcon } from "./status-icon";
@@ -31,7 +32,10 @@ export function LibraryFilters({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <nav aria-label="Filtrar por status" className="flex flex-1 flex-wrap gap-2">
+      <nav
+        aria-label="Filtrar por status"
+        className="-mx-3.5 flex w-[calc(100%+1.75rem)] snap-row scroll-px-3.5 [scrollbar-width:none] gap-2 overflow-x-auto px-3.5 sm:mx-0 sm:w-auto sm:flex-1 sm:flex-wrap sm:overflow-visible sm:px-0"
+      >
         {chips.map((chip) => {
           const active = chip.value === filter;
           return (
@@ -40,15 +44,20 @@ export function LibraryFilters({
               href={href(chip.value, search)}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-11 items-center gap-1.5 rounded-pill px-3.5 text-sm",
+                "relative flex min-h-11 shrink-0 press items-center gap-1.5 rounded-pill px-3.5 text-sm transition",
                 active
-                  ? "bg-accent-fill font-semibold text-accent-fill-contrast"
+                  ? "font-semibold text-accent-fill-contrast"
                   : "border border-border-strong bg-surface-solid text-text hover:bg-surface-raised",
               )}
             >
-              {active && <CheckIcon />}
-              {chip.label}
-              <span className="font-label text-xs opacity-80">{chip.count}</span>
+              {active && (
+                <ViewTransition name="filter-pill" share="pill" default="none">
+                  <span aria-hidden="true" className="absolute inset-0 rounded-pill bg-accent-fill" />
+                </ViewTransition>
+              )}
+              {active && <CheckIcon className="relative size-3.5" />}
+              <span className="relative">{chip.label}</span>
+              <span className="relative font-label text-xs opacity-80">{chip.count}</span>
             </Link>
           );
         })}

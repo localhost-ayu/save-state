@@ -14,7 +14,7 @@ export function Button({ variant = "primary", type = "button", className, ...pro
     <button
       type={type}
       className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-sm font-medium transition",
+        "inline-flex min-h-11 press items-center justify-center gap-2 rounded-control px-4 text-sm font-medium transition",
         "disabled:pointer-events-none disabled:opacity-50",
         VARIANTS[variant],
         className,
