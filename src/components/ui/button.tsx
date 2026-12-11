@@ -7,19 +7,18 @@ const VARIANTS = {
   ghost: "text-muted hover:bg-surface-raised hover:text-text",
 } as const;
 
-type ButtonProps = ComponentProps<"button"> & { variant?: keyof typeof VARIANTS };
+type Variant = keyof typeof VARIANTS;
+type ButtonProps = ComponentProps<"button"> & { variant?: Variant };
+
+export function buttonClass(variant: Variant = "primary", className?: string) {
+  return cn(
+    "inline-flex min-h-11 press items-center justify-center gap-2 rounded-control px-4 text-sm font-medium transition",
+    "disabled:pointer-events-none disabled:opacity-50",
+    VARIANTS[variant],
+    className,
+  );
+}
 
 export function Button({ variant = "primary", type = "button", className, ...props }: ButtonProps) {
-  return (
-    <button
-      type={type}
-      className={cn(
-        "inline-flex min-h-11 press items-center justify-center gap-2 rounded-control px-4 text-sm font-medium transition",
-        "disabled:pointer-events-none disabled:opacity-50",
-        VARIANTS[variant],
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <button type={type} className={buttonClass(variant, className)} {...props} />;
 }

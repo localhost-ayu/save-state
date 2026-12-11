@@ -9,5 +9,5 @@ export const LEGAL = {
   commercialLicenseUrl:
     "https://docs.google.com/forms/d/e/1FAIpQLSdDZxbuVtGmUTse3OaSYWKVuH1QsPGMNQyQyKvCVgf5GCXvug/viewform?usp=dialog",
   termsUpdatedAt: "31 de outubro de 2026",
-  privacyUpdatedAt: "31 de outubro de 2026",
+  privacyUpdatedAt: "10 de dezembro de 2026",
 } as const;
