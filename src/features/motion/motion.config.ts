@@ -98,10 +98,12 @@ export function applyMotion(settings: MotionSettings | null) {
     root.style.removeProperty("--ease-spring");
     return;
   }
-  root.dataset.motion = settings.intensity > 0 ? "on" : "off";
-  root.dataset.motionSkip = (settings.disabled ?? []).join(" ");
-  root.style.setProperty("--motion-speed", String(settings.speed));
-  root.style.setProperty("--motion-intensity", String(settings.intensity / 100));
+  const speed = Number(settings.speed) > 0 ? Number(settings.speed) : 1;
+  const intensity = Number(settings.intensity) >= 0 ? Math.min(Number(settings.intensity), 100) : 100;
+  root.dataset.motion = intensity > 0 ? "on" : "off";
+  root.dataset.motionSkip = (Array.isArray(settings.disabled) ? settings.disabled : []).join(" ");
+  root.style.setProperty("--motion-speed", String(speed));
+  root.style.setProperty("--motion-intensity", String(intensity / 100));
 
   const { stiffness = 320, damping = 22, mass = 1 } = settings.spring ?? {};
   const dt = 1 / 240;

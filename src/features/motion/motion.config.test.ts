@@ -63,6 +63,14 @@ describe("MOTION_BOOT_SCRIPT", () => {
     expect(props.get("--ease-spring")).toMatch(/^linear\(0, .*, 1\)$/);
   });
 
+  it("falls back to safe values when the stored settings are broken", () => {
+    const { dataset, props } = run({ speed: 0, intensity: "abc", disabled: "stagger" });
+    expect(props.get("--motion-speed")).toBe("1");
+    expect(props.get("--motion-intensity")).toBe("1");
+    expect(dataset.motion).toBe("on");
+    expect(dataset.motionSkip).toBe("");
+  });
+
   it("marks motion off at zero intensity", () => {
     expect(run(MOTION_PRESETS.off).dataset.motion).toBe("off");
   });
