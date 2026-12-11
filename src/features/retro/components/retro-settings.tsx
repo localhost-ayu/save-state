@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode, type Ref } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { confirmRetroMatches, previewRetroSync, saveRetroAccount, type RetroPreview } from "../actions";
@@ -16,10 +16,24 @@ function entryLabel({ title, platform, platforms }: MatchEntry) {
   return where ? `${title} · ${where}` : title;
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({
+  title,
+  headingRef,
+  children,
+}: {
+  title: string;
+  headingRef?: Ref<HTMLHeadingElement>;
+  children: ReactNode;
+}) {
   return (
     <section className="flex flex-col gap-4 rounded-card surface p-5 text-text">
-      <h2 className="font-label text-xs tracking-[0.08em] text-muted uppercase">{title}</h2>
+      <h2
+        ref={headingRef}
+        tabIndex={headingRef ? -1 : undefined}
+        className="font-label text-xs tracking-[0.08em] text-muted uppercase"
+      >
+        {title}
+      </h2>
       {children}
     </section>
   );
@@ -84,7 +98,17 @@ export function RetroSettings({ username, entries }: { username: string | null; 
   const [error, setError] = useState<string | null>(null);
   const [saving, startSave] = useTransition();
   const [syncing, startSync] = useTransition();
-  const pending = saving || syncing;
+  const [linking, startLink] = useTransition();
+  const pending = saving || syncing || linking;
+  const syncButton = useRef<HTMLButtonElement>(null);
+  const previewHeading = useRef<HTMLHeadingElement>(null);
+  const focusNext = useRef<"sync" | "preview" | null>(null);
+
+  useEffect(() => {
+    if (pending || !focusNext.current) return;
+    (focusNext.current === "sync" ? syncButton : previewHeading).current?.focus();
+    focusNext.current = null;
+  }, [pending, preview]);
 
   const matches = Object.entries(choices)
     .filter(([, entryId]) => entryId)
@@ -117,6 +141,7 @@ export function RetroSettings({ username, entries }: { username: string | null; 
       if (!result.ok) return setError(result.error);
       const { synced, linked, rows } = result.data;
       setPreview(rows.length > 0 ? result.data : null);
+      if (rows.length > 0) focusNext.current = "preview";
       const used = new Set<string>();
       setChoices(
         Object.fromEntries(
@@ -137,9 +162,10 @@ export function RetroSettings({ username, entries }: { username: string | null; 
   }
 
   function confirm() {
-    run(startSave, async () => {
+    run(startLink, async () => {
       const result = await confirmRetroMatches(matches);
       if (!result.ok) return setError(result.error);
+      focusNext.current = "sync";
       setPreview(null);
       setChoices({});
       setMessage(
@@ -148,6 +174,11 @@ export function RetroSettings({ username, entries }: { username: string | null; 
           : `${result.data.linked} jogos ligados à sua biblioteca.`,
       );
     });
+  }
+
+  function dismiss() {
+    focusNext.current = "sync";
+    setPreview(null);
   }
 
   function choose(raGameId: number) {
@@ -191,7 +222,7 @@ export function RetroSettings({ username, entries }: { username: string | null; 
             />
           </label>
           <Button type="submit" disabled={pending || draft.trim() === "" || draft.trim() === saved}>
-            Salvar
+            {saving ? "Salvando…" : "Salvar"}
           </Button>
         </form>
       </Section>
@@ -201,14 +232,14 @@ export function RetroSettings({ username, entries }: { username: string | null; 
           O progresso fica guardado aqui, mas só aparece num jogo da sua biblioteca depois que você confirmar o vínculo.
           Masterizar um jogo não marca platina sozinho: você decide na página do jogo.
         </p>
-        <Button className="self-start" disabled={pending || !saved} onClick={sync}>
+        <Button ref={syncButton} className="self-start" disabled={pending || !saved} onClick={sync}>
           {syncing ? "Sincronizando…" : "Sincronizar"}
         </Button>
         {!saved && <p className="text-sm text-muted">Salve seu usuário antes de sincronizar.</p>}
       </Section>
 
       {preview && (
-        <Section title="Confirmar vínculos">
+        <Section title="Confirmar vínculos" headingRef={previewHeading}>
           <p className="max-w-prose text-sm text-muted">
             {preview.synced} jogos sincronizados, {preview.linked} já ligados. Confira as sugestões abaixo: escolha o
             jogo da sua biblioteca ou deixe em &quot;Não vincular&quot;.
@@ -228,9 +259,9 @@ export function RetroSettings({ username, entries }: { username: string | null; 
           )}
           <div className="flex flex-wrap items-center gap-2">
             <Button disabled={pending || matches.length === 0} onClick={confirm}>
-              {matches.length === 1 ? "Ligar 1 jogo" : `Ligar ${matches.length} jogos`}
+              {linking ? "Ligando…" : matches.length === 1 ? "Ligar 1 jogo" : `Ligar ${matches.length} jogos`}
             </Button>
-            <Button variant="ghost" disabled={pending} onClick={() => setPreview(null)}>
+            <Button variant="ghost" disabled={pending} onClick={dismiss}>
               Agora não
             </Button>
           </div>

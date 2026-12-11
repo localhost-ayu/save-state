@@ -29,7 +29,7 @@ export function RetroProgress({
         {earned} de {total} conquistas ({percent}%)
         {earned_hardcore > 0 && <span className="text-muted"> · {earned_hardcore} no hardcore</span>}
       </p>
-      {award === "mastered" && !isPlatinum && <MarkPlatinumButton entryId={entryId} />}
+      {award === "mastered" && <MarkPlatinumButton entryId={entryId} isPlatinum={isPlatinum} />}
     </section>
   );
 }
