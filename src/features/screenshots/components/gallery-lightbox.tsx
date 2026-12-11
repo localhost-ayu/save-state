@@ -10,15 +10,17 @@ import { todayIso } from "@/lib/dates";
 import { mediaUrl } from "@/lib/media";
 import type { GalleryShot } from "../queries";
 
+export type LightboxShot = Pick<GalleryShot, "storage_path" | "caption" | "width" | "height" | "created_at" | "entry">;
+
 type Props = {
-  shot: GalleryShot | undefined;
+  shot: LightboxShot | undefined;
   linkGame: boolean;
   onClose: () => void;
   onPrev?: () => void;
   onNext?: () => void;
 };
 
-export function shotAlt(shot: GalleryShot) {
+export function shotAlt(shot: LightboxShot) {
   return shot.caption ?? `Screenshot de ${shot.entry.game.title}`;
 }
 
