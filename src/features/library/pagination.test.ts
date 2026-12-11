@@ -45,6 +45,12 @@ describe("cursor", () => {
       `updated_at.lt."2026-12-10T00:00:00.5+00:00",and(updated_at.eq."2026-12-10T00:00:00.5+00:00",id.lt.${id})`,
     );
   });
+
+  it("uses a custom tie-breaker column", () => {
+    expect(afterCursor({ updatedAt: "2026-12-10T00:00:00+00:00", id }, "library_entry_id")).toBe(
+      `updated_at.lt."2026-12-10T00:00:00+00:00",and(updated_at.eq."2026-12-10T00:00:00+00:00",library_entry_id.lt.${id})`,
+    );
+  });
 });
 
 describe("countByFilter", () => {
