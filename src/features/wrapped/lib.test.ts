@@ -195,6 +195,15 @@ describe("aggregateWrapped", () => {
     expect(wrapped.finished[0].finishedOn).toBe("2026-08-10");
   });
 
+  it("dates the first start in the year, ignoring year-only starts", () => {
+    const wrapped = aggregate([
+      entry("a", { playthroughs: [run({ started_on: "2026-07-01" }), run({ started_on: "2026-04-12" })] }),
+      entry("b", { playthroughs: [run({ started_on: "2026-01-01", started_precision: "year" })] }),
+    ]);
+    const startedOn = Object.fromEntries(wrapped.played.map((game) => [game.id, game.startedOn]));
+    expect(startedOn).toEqual({ a: "2026-04-12", b: null });
+  });
+
   it("picks the longest, highest rated and favorite platform and genre", () => {
     const wrapped = aggregate([
       entry("a", {
@@ -262,6 +271,7 @@ describe("topFive", () => {
     isPlatinum: false,
     hours,
     finishedOn: null,
+    startedOn: null,
   });
   const games = [
     game("a", 7, 10),

@@ -317,8 +317,10 @@ function Timeline({ wrapped, paused }: SlideOptions) {
   const max = Math.max(...hours);
   const peak = max > 0 ? hours.indexOf(max) : -1;
   const month = picked ?? (reduced ? Math.max(peak, 0) : step);
-  const finishedIn = (index: number) =>
-    wrapped.finished.filter((game) => Number(game.finishedOn?.slice(5, 7)) === index + 1);
+  const inMonth = (date: string | null, index: number) => Number(date?.slice(5, 7)) === index + 1;
+  const finishedIn = (index: number) => wrapped.finished.filter((game) => inMonth(game.finishedOn, index));
+  const startedIn = (index: number) =>
+    wrapped.played.filter((game) => inMonth(game.startedOn, index) && !inMonth(game.finishedOn, index));
 
   useEffect(() => {
     if (reduced || paused || picked !== null || step >= 11) return;
@@ -340,7 +342,13 @@ function Timeline({ wrapped, paused }: SlideOptions) {
           style={{ transform: `translateX(-${month * 100}%)` }}
         >
           {MONTHS.map((name, index) => {
-            const games = finishedIn(index);
+            const finished = finishedIn(index);
+            const started = startedIn(index);
+            const games = [...finished, ...started];
+            const summary = [
+              finished.length > 0 && plural(finished.length, "finalizado", "finalizados"),
+              started.length > 0 && plural(started.length, "iniciado", "iniciados"),
+            ].filter(Boolean);
             const shown = games.slice(0, games.length > 4 ? 3 : 4);
             return (
               <li key={name} aria-current={index === month ? "true" : undefined} className="w-full shrink-0 p-5">
@@ -351,7 +359,7 @@ function Timeline({ wrapped, paused }: SlideOptions) {
                   </span>
                 </div>
                 <p className="mt-3.5 text-sm leading-[1.3] text-muted">
-                  {games.length > 0 ? plural(games.length, "finalizado", "finalizados") : "Nenhum jogo finalizado"}
+                  {summary.length > 0 ? summary.join(" · ") : "Nenhum jogo finalizado ou iniciado"}
                 </p>
                 <div className="mt-3.5 flex h-[5.25rem] items-stretch gap-2">
                   {shown.map((game) => (
