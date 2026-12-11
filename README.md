@@ -70,7 +70,7 @@ Pokémon Red,Game Boy,backlog,,,physical,,,,
 - **Review**: imported reviews are private; make them public on each game's page.
 - **Platinum**: `yes`/`sim`/`x`/`1` or blank. **Ownership**: `physical`, `digital`, `borrowed`, `alternative`, `subscription` (or their Portuguese names), several separated by `|`.
 - **Duplicates**: a row is skipped when the game is already in your library, by IGDB game or, for manual entries, by title and platform (ignoring case, accents and punctuation). Repeated rows in the same file count once.
-- **From Backloggd**: copy your list into this template.
+- **From Backloggd**: files exported with the community Backloggd toolkit are recognized automatically by their header (`Game Name`, `In Backlog`...). This is not an official Backloggd export, so the format can change. `Currently Playing` becomes playing, otherwise `Played` becomes completed, otherwise `In Backlog` or `In Wishlist` becomes backlog; with no flag, the status is suggested from the dates. `Rating` 0 means no rating, `Mastered` means platinum, `Total Hours` and `Total Minutes` add up to the hours, and `ID` is the exact IGDB game, so it skips the title search. Other lists can be copied into this template.
 
 ## Polishing for v1
 
