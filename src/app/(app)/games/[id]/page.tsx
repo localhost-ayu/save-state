@@ -60,7 +60,7 @@ async function GameDetail({ params }: PageProps<"/games/[id]">) {
           <EntryEditor entry={entry} />
         </Panel>
         <Panel>
-          <PlaythroughSection entryId={entry.id} playthroughs={entry.playthroughs} />
+          <PlaythroughSection entryId={entry.id} playthroughs={entry.playthroughs} steamMinutes={entry.steam_minutes} />
         </Panel>
         <Panel>
           <ReviewEditor entryId={entry.id} review={entry.review} />

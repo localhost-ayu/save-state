@@ -95,6 +95,17 @@ Pokémon Red,Game Boy,backlog,,,physical,,,,
 - **Duplicates**: a row is skipped when the game is already in your library, by IGDB game or, for manual entries, by title and platform (ignoring case, accents and punctuation). Repeated rows in the same file count once.
 - **From Backloggd**: files exported with the community Backloggd toolkit are recognized automatically by their header (`Game Name`, `In Backlog`...). This is not an official Backloggd export, so the format can change. `Currently Playing` becomes playing, otherwise `Played` becomes completed, otherwise `In Backlog` or `In Wishlist` becomes backlog; with no flag, the status is suggested from the dates. `Rating` 0 means no rating, `Mastered` means platinum, `Total Hours` and `Total Minutes` add up to the hours, and `ID` is the exact IGDB game, so it skips the title search. Other lists can be copied into this template.
 
+## Importing from Steam
+
+Paste your Steam profile link (`steamcommunity.com/id/<name>` or `/profiles/<id>`), the custom name, or the SteamID64, review the preview and confirm.
+
+- **Public profile**: both the profile and "Game details" must be public in Steam's privacy settings, otherwise the list comes back empty.
+- **Matching**: each game is linked to IGDB by its Steam app id; when IGDB has no link, the title search from the CSV import is used.
+- **Status**: suggested from playtime: played in the last two weeks means playing, played before means paused, never played means backlog. You can change it before confirming.
+- **Hours**: Steam playtime is stored apart from your playthroughs, so it never overwrites hours you typed.
+- **Sync again**: updates only the Steam hours of games already imported (or already in your library through IGDB) and lists new games to import.
+- **Duplicates**: the same rules as the CSV import, plus the Steam app id.
+
 ## Roadmap
 
 Live at [savestate.grazzioli.dev](https://savestate.grazzioli.dev). Coming next:
@@ -125,8 +136,9 @@ Fill in `.env.local`:
 | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys, or the output of `npm run db:start`               |
 | `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET`                                                    | Create an application at [dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps) |
+| `STEAM_WEB_API_KEY`                                                                       | [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey)                    |
 
-IGDB is optional: without the keys, search is turned off but manual entry still works.
+IGDB is optional: without the keys, search is turned off but manual entry still works. The Steam key is optional too: without it, the Steam import is hidden.
 
 ### Database
 

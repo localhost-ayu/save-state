@@ -43,8 +43,8 @@ function row(overrides: Partial<ImportRow> = {}): ImportRow {
   };
 }
 
-function snapshot(igdbIds: number[] = [], keys: string[] = []): LibrarySnapshot {
-  return { igdbIds: new Set(igdbIds), keys: new Set(keys) };
+function snapshot(igdbIds: number[] = [], keys: string[] = [], steamAppIds: number[] = []): LibrarySnapshot {
+  return { igdbIds: new Set(igdbIds), keys: new Set(keys), steamAppIds: new Set(steamAppIds) };
 }
 
 describe("entryKey", () => {
@@ -94,6 +94,13 @@ describe("claimEntry", () => {
     const library = snapshot([], [entryKey("Hades", "PC")]);
     expect(claimEntry(library, row({ title: "HADES", platform: "pc" }), null)).toBe(false);
     expect(claimEntry(library, row({ platform: "Switch" }), null)).toBe(true);
+  });
+
+  it("rejects games already imported from the same steam app", () => {
+    const library = snapshot([], [], [620]);
+    expect(claimEntry(library, row({ title: "Portal 2", platform: "PC" }), null, 620)).toBe(false);
+    expect(claimEntry(library, row({ title: "Portal", platform: "PC" }), null, 400)).toBe(true);
+    expect(claimEntry(library, row({ title: "Portal Remix", platform: "PC" }), null, 400)).toBe(false);
   });
 
   it("rejects repeated rows from the same file", () => {

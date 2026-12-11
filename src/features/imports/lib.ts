@@ -10,7 +10,7 @@ export type ParsedRow = { rowNumber: number; row: ImportRow | null; errors: stri
 
 export type PreviewRow = ParsedRow & { match: Match; duplicate: boolean };
 
-export type LibrarySnapshot = { igdbIds: Set<number>; keys: Set<string> };
+export type LibrarySnapshot = { igdbIds: Set<number>; keys: Set<string>; steamAppIds: Set<number> };
 
 const MAX_CANDIDATES = 5;
 
@@ -30,15 +30,23 @@ export function claimEntry(
   snapshot: LibrarySnapshot,
   row: Pick<ImportRow, "title" | "platform">,
   igdbId: number | null,
+  steamAppId: number | null = null,
 ) {
   const key = entryKey(row.title, row.platform);
-  if (snapshot.keys.has(key) || (igdbId !== null && snapshot.igdbIds.has(igdbId))) return false;
+  if (
+    snapshot.keys.has(key) ||
+    (igdbId !== null && snapshot.igdbIds.has(igdbId)) ||
+    (steamAppId !== null && snapshot.steamAppIds.has(steamAppId))
+  ) {
+    return false;
+  }
   snapshot.keys.add(key);
   if (igdbId !== null) snapshot.igdbIds.add(igdbId);
+  if (steamAppId !== null) snapshot.steamAppIds.add(steamAppId);
   return true;
 }
 
-function toCandidate({ igdbId, title, coverUrl, releaseDate, platforms }: IgdbGame): MatchCandidate {
+export function toCandidate({ igdbId, title, coverUrl, releaseDate, platforms }: IgdbGame): MatchCandidate {
   return { igdbId, title, coverUrl, releaseDate, platforms };
 }
 
