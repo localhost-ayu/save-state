@@ -73,6 +73,28 @@ A yearly recap that opens from December 1st to January 3rd (São Paulo time). In
   <img src=".github/screenshots/mobile-profile.webp" alt="Public profile on mobile" width="260" />
 </p>
 
+## Importing from CSV
+
+Bring a library from a spreadsheet or another tracker with a CSV in this format. Importing the same file again does not create duplicates. Upload it in Settings → Import: you get a preview to pick which rows come in, and you choose the right game when the IGDB match is ambiguous.
+
+```csv
+title,platform,status,rating,platinum,ownership,started_on,finished_on,hours,review
+Hollow Knight,Switch,completed,9.5,yes,digital,2024-02-01,2024-03,42,"Hard, but fair."
+Hades,PC,playing,,,digital|subscription,10/05/2025,,12.5,
+Pokémon Red,Game Boy,backlog,,,physical,,,,
+```
+
+- **Columns**: only `title` is required; order does not matter and unknown columns are ignored. Portuguese headers work too (`titulo`, `plataforma`, `nota`, `platina`, `posse`, `data_inicio`, `data_fim`, `horas`).
+- **File**: up to 1 MB and 2000 rows, UTF-8 or the Windows encoding spreadsheets use, separated by commas, semicolons or tabs.
+- **Status**: `backlog`, `playing`, `paused`, `shelved`, `dropped`, `completed`, the Portuguese labels, or common synonyms (`finished`, `zerado`, `quero jogar`, `on hold`...). When blank, it is suggested from the dates: finish date means completed, start date means playing, otherwise backlog.
+- **Rating**: 0 to 10 in steps of 0.5 (`8,5` works). Fractions are scaled, so `4.5/5` becomes 9.
+- **Dates**: `2024-03-10`, `10/03/2024`, or just the month (`2024-03`, `03/2024`) or year (`2024`) when you do not remember the day.
+- **Hours**: `12`, `12,5`, `12h` or `12:30`. Dates and hours become a playthrough.
+- **Review**: imported reviews are private; make them public on each game's page.
+- **Platinum**: `yes`/`sim`/`x`/`1` or blank. **Ownership**: `physical`, `digital`, `borrowed`, `alternative`, `subscription` (or their Portuguese names), several separated by `|`.
+- **Duplicates**: a row is skipped when the game is already in your library, by IGDB game or, for manual entries, by title and platform (ignoring case, accents and punctuation). Repeated rows in the same file count once.
+- **From Backloggd**: files exported with the community Backloggd toolkit are recognized automatically by their header (`Game Name`, `In Backlog`...). This is not an official Backloggd export, so the format can change. `Currently Playing` becomes playing, otherwise `Played` becomes completed, otherwise `In Backlog` or `In Wishlist` becomes backlog; with no flag, the status is suggested from the dates. `Rating` 0 means no rating, `Mastered` means platinum, `Total Hours` and `Total Minutes` add up to the hours, and `ID` is the exact IGDB game, so it skips the title search. Other lists can be copied into this template.
+
 ## Roadmap
 
 Live at [savestate.grazzioli.dev](https://savestate.grazzioli.dev). Coming next:

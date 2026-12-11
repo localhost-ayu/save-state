@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 const TABS = [
   { href: "/settings/profile", label: "Perfil" },
   { href: "/settings/appearance", label: "Aparência" },
+  { href: "/settings/import", label: "Importar" },
 ] as const;
 
 function Tabs({ pathname }: { pathname: string | null }) {

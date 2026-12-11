@@ -72,6 +72,28 @@ Um resumo do ano que abre de 1º de dezembro a 3 de janeiro (horário de São Pa
   <img src=".github/screenshots/mobile-profile.webp" alt="Perfil público no celular" width="260" />
 </p>
 
+## Importar de CSV
+
+Traga a biblioteca de uma planilha ou de outro site com um CSV neste formato. Importar o mesmo arquivo de novo não duplica nada. Envie em Ajustes → Importar: aparece uma prévia para escolher quais linhas entram, e você escolhe o jogo certo quando o casamento com o IGDB é ambíguo.
+
+```csv
+titulo;plataforma;status;nota;platina;posse;data_inicio;data_fim;horas;review
+Hollow Knight;Switch;Finalizado;9,5;sim;digital;01/02/2024;03/2024;42;"Difícil, mas justo."
+Hades;PC;Jogando;;;digital|assinatura;10/05/2025;;12,5;
+Pokémon Red;Game Boy;Backlog;;;mídia física;;;;
+```
+
+- **Colunas**: só `titulo` é obrigatória; a ordem não importa e colunas desconhecidas são ignoradas. Os nomes em inglês também valem (`title`, `platform`, `rating`, `platinum`, `ownership`, `started_on`, `finished_on`, `hours`).
+- **Arquivo**: até 1 MB e 2000 linhas, em UTF-8 ou na codificação do Excel no Windows, separado por vírgula, ponto e vírgula ou tab.
+- **Status**: `backlog`, `playing`, `paused`, `shelved`, `dropped`, `completed`, os nomes em português ou sinônimos comuns (`zerado`, `concluído`, `quero jogar`, `finished`...). Em branco, ele é sugerido pelas datas: com data de fim vira Finalizado, só com início vira Jogando, sem datas vira Backlog.
+- **Nota**: de 0 a 10, de 0,5 em 0,5 (`8,5` funciona). Frações são convertidas, então `4.5/5` vira 9.
+- **Datas**: `10/03/2024`, `2024-03-10`, ou só o mês (`03/2024`, `2024-03`) ou o ano (`2024`) quando você não lembra o dia.
+- **Horas**: `12`, `12,5`, `12h` ou `12:30`. Datas e horas viram uma jornada.
+- **Review**: reviews importadas entram como privadas; deixe públicas na página de cada jogo.
+- **Platina**: `sim`/`yes`/`x`/`1` ou em branco. **Posse**: `mídia física`, `digital`, `emprestado`, `métodos alternativos`, `assinatura` (ou os nomes em inglês), vários separados por `|`.
+- **Duplicados**: a linha é ignorada quando o jogo já está na biblioteca, pelo jogo do IGDB ou, nos manuais, por título e plataforma (sem diferenciar maiúsculas, acentos e pontuação). Linhas repetidas no mesmo arquivo contam uma vez.
+- **Vindo do Backloggd**: arquivos exportados com o toolkit da comunidade para o Backloggd são reconhecidos automaticamente pelo cabeçalho (`Game Name`, `In Backlog`...). Não é uma exportação oficial do Backloggd, então o formato pode mudar. `Currently Playing` vira Jogando; senão, `Played` vira Finalizado; senão, `In Backlog` ou `In Wishlist` vira Backlog; sem nenhuma marcação, o status é sugerido pelas datas. `Rating` 0 é sem nota, `Mastered` é platina, `Total Hours` e `Total Minutes` somam as horas, e o `ID` é o jogo exato do IGDB, sem busca por título. Outras listas podem ser copiadas para este modelo.
+
 ## Próximos passos
 
 No ar em [savestate.grazzioli.dev](https://savestate.grazzioli.dev). O que vem por aí:

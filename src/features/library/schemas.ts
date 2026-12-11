@@ -2,7 +2,7 @@ import { z } from "zod";
 import { GAME_STATUSES, OWNERSHIP_TYPES } from "./constants";
 import { cursorSchema } from "./pagination";
 
-const rating = z
+export const rating = z
   .number()
   .min(0)
   .max(10)
