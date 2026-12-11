@@ -58,16 +58,133 @@ body {
   }
 }
 
-@keyframes wrapped-enter {
+@keyframes wrapped-in {
   from {
     opacity: 0;
-    transform: translateY(0.75rem);
+    transform: translate(var(--wrapped-dx, 0), 1rem) scale(0.98);
+  }
+}
+
+@keyframes wrapped-fade {
+  from {
+    opacity: 0;
   }
 }
 
 @keyframes wrapped-grow {
   from {
     transform: scaleX(0);
+  }
+}
+
+@keyframes wrapped-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-160px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(0) scale(1.14, 0.8);
+  }
+  68% {
+    transform: translateY(-14px) scale(0.94, 1.07);
+  }
+  84% {
+    transform: scale(1.04, 0.97);
+  }
+}
+
+@keyframes wrapped-nudge {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  62% {
+    transform: translateX(-4px);
+  }
+  78% {
+    transform: translateX(8px);
+  }
+}
+
+@keyframes wrapped-roll {
+  from {
+    transform: translateY(0);
+  }
+}
+
+/* Two identical keyframes so a repeated bump restarts the animation. */
+@keyframes wrapped-band-a {
+  30% {
+    transform: translateX(var(--wrapped-band));
+  }
+  62% {
+    transform: translateX(calc(var(--wrapped-band) * -0.18));
+  }
+}
+
+@keyframes wrapped-band-b {
+  30% {
+    transform: translateX(var(--wrapped-band));
+  }
+  62% {
+    transform: translateX(calc(var(--wrapped-band) * -0.18));
+  }
+}
+
+@layer components {
+  .wrapped-in > *,
+  .wrapped-stagger {
+    animation: wrapped-in 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .wrapped-in > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .wrapped-in > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .wrapped-in > :nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .wrapped-in > :nth-child(n + 5) {
+    animation-delay: 240ms;
+  }
+  .wrapped-drop {
+    animation: wrapped-drop 950ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+    transform-origin: 50% 100%;
+  }
+  .wrapped-nudge {
+    animation: wrapped-nudge 2.4s ease-in-out infinite;
+  }
+  .wrapped-roll {
+    animation: wrapped-roll 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .wrapped-press {
+    transition: transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .wrapped-press:active {
+    transform: scale(0.94);
+    transition-duration: 80ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wrapped-in > *,
+    .wrapped-stagger,
+    .wrapped-drop {
+      animation: wrapped-fade 150ms linear both;
+      animation-delay: 0s !important;
+    }
+    .wrapped-nudge,
+    .wrapped-roll {
+      animation: none;
+    }
+    .wrapped-press {
+      transition: none;
+    }
+    .wrapped-press:active {
+      transform: none;
+    }
   }
 }
 

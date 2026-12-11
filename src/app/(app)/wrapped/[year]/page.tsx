@@ -19,9 +19,9 @@ async function MyWrapped({ params }: PageProps<"/wrapped/[year]">) {
     return (
       <WrappedEmpty
         year={year}
-        message={`Nenhum jogo com jornada ou término em ${year} por aqui. Registre suas jornadas na biblioteca e a retrospectiva se monta sozinha.`}
+        message="Registre os jogos que você jogou este ano e seu Wrapped aparece aqui até 3 de janeiro."
         href="/library"
-        cta="Ir para a biblioteca"
+        cta="Abrir minha biblioteca"
       />
     );
   }

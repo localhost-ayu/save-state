@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { GameCover } from "@/features/library/components/game-cover";
+import { cn } from "@/lib/cn";
 import type { CoverPreference } from "@/types/database";
 import { saveWrappedPicks, setWrappedCover } from "../actions";
 import type { Wrapped } from "../lib";
@@ -12,7 +13,6 @@ const TOP_SIZE = 5;
 
 function EditorForm({ wrapped, onDone }: { wrapped: Wrapped; onDone: () => void }) {
   const [ids, setIds] = useState(wrapped.topFive.map((game) => game.id));
-  const [cover, setCover] = useState<CoverPreference>(wrapped.cover);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -35,31 +35,8 @@ function EditorForm({ wrapped, onDone }: { wrapped: Wrapped; onDone: () => void 
     });
   }
 
-  function changeCover(next: CoverPreference) {
-    const previous = cover;
-    setCover(next);
-    startTransition(async () => {
-      const result = await setWrappedCover(next);
-      if (!result.ok) setCover(previous);
-      setMessage(result.ok ? "Capas atualizadas." : result.error);
-    });
-  }
-
   return (
     <div className="flex flex-col gap-5">
-      <label className="flex flex-col gap-1.5 text-sm">
-        <span className="font-medium">Capas na retrospectiva</span>
-        <select
-          value={cover}
-          onChange={(event) => changeCover(event.target.value as CoverPreference)}
-          disabled={pending}
-          className="h-11 rounded-control border border-border-strong bg-surface-solid px-2 text-text"
-        >
-          <option value="original">Capa original</option>
-          <option value="custom">Minha capa personalizada, quando houver</option>
-        </select>
-      </label>
-
       <div className="flex flex-col gap-2">
         <h3 className="text-sm font-medium">Ordem do top 5</h3>
         <ol className="flex flex-col gap-2">
@@ -142,6 +119,70 @@ function EditorForm({ wrapped, onDone }: { wrapped: Wrapped; onDone: () => void 
   );
 }
 
+function CoverToggle({ initial }: { initial: CoverPreference }) {
+  const [cover, setCover] = useState(initial);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  function change(next: CoverPreference) {
+    if (next === cover) return;
+    const previous = cover;
+    setCover(next);
+    setError(null);
+    startTransition(async () => {
+      const result = await setWrappedCover(next);
+      if (!result.ok) {
+        setCover(previous);
+        setError(result.error);
+      }
+    });
+  }
+
+  const options: Array<[CoverPreference, string]> = [
+    ["original", "Capa original"],
+    ["custom", "Minha capa"],
+  ];
+
+  return (
+    <>
+      <div
+        role="group"
+        aria-label="Capas do top 5"
+        aria-busy={pending}
+        className="relative flex rounded-card border border-border bg-surface-raised p-[3px]"
+      >
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute inset-y-[3px] left-[3px] w-28 rounded-control bg-surface-solid shadow-[0_1px_4px_rgb(0_0_0/0.22)] transition-transform duration-400 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none",
+            cover === "custom" && "translate-x-full",
+          )}
+        />
+        {options.map(([value, text]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={cover === value}
+            disabled={pending}
+            onClick={() => change(value)}
+            className={cn(
+              "relative min-h-11 w-28 text-[13px] font-semibold transition-colors",
+              cover === value ? "text-text" : "text-muted",
+            )}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+      {error && (
+        <p role="alert" className="order-2 basis-full text-xs text-muted">
+          {error}
+        </p>
+      )}
+    </>
+  );
+}
+
 export function TopFiveEditor({ wrapped, onOpenChange }: { wrapped: Wrapped; onOpenChange: (open: boolean) => void }) {
   const [open, setOpen] = useState(false);
 
@@ -151,13 +192,19 @@ export function TopFiveEditor({ wrapped, onOpenChange }: { wrapped: Wrapped; onO
   }
 
   return (
-    <>
-      <Button variant="secondary" onClick={() => toggle(true)}>
-        Editar top 5 e capas
+    <div className="flex flex-wrap items-center gap-2">
+      <CoverToggle initial={wrapped.cover} />
+      <Button
+        variant="secondary"
+        className="wrapped-press order-1 ml-auto"
+        aria-label="Editar top 5"
+        onClick={() => toggle(true)}
+      >
+        Editar
       </Button>
       <Dialog open={open} title={`Seu top 5 de ${wrapped.year}`} onClose={() => toggle(false)}>
         <EditorForm wrapped={wrapped} onDone={() => toggle(false)} />
       </Dialog>
-    </>
+    </div>
   );
 }
