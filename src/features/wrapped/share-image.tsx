@@ -271,12 +271,13 @@ export async function imageFonts(font: FontOption) {
 
 type ImageOptions = ConstructorParameters<typeof ImageResponse>[1];
 
-/** Buffers the render so a failure surfaces here, where the caller can retry without remote images. */
 export async function renderImage(element: ReactElement, options: ImageOptions) {
   // An empty list disables the renderer's bundled fallback font, so a failed font download would break the image.
   const fonts = options?.fonts?.length ? options.fonts : undefined;
   const response = new ImageResponse(element, { ...options, fonts });
-  return new Response(await response.arrayBuffer(), { headers: response.headers });
+  const headers = new Headers(response.headers);
+  headers.set("cache-control", "public, max-age=3600");
+  return new Response(await response.arrayBuffer(), { headers });
 }
 
 export async function wrappedImage(data: WrappedPage, format: ShareFormat) {
