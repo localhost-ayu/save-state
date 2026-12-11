@@ -1,23 +1,23 @@
+import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
+import { coverUrl } from "@/lib/integrations/igdb/client";
 
-/** Example covers for the demos: colored tiles, no real artwork. */
 const COVERS = [
-  { title: "Clair Obscur: Expedition 33", bg: "#3B2A5C", fg: "#E9DFFF" },
-  { title: "Hollow Knight: Silksong", bg: "#7A1E2C", fg: "#F6E7D4" },
-  { title: "Death Stranding 2", bg: "#101418", fg: "#D9E4EC" },
-  { title: "Blue Prince", bg: "#2F5D50", fg: "#EAF4EC" },
-  { title: "Balatro", bg: "#E8C547", fg: "#1E1A10" },
-  { title: "Astro Bot", bg: "#1F3A5F", fg: "#F4E9D8" },
+  { title: "Elden Ring", image: "co4jni" },
+  { title: "Persona 4 Golden", image: "co1n1x" },
+  { title: "Bloodborne", image: "cob99l" },
+  { title: "The Legend of Zelda: Breath of the Wild", image: "co3p2d" },
+  { title: "Red Dead Redemption 2", image: "co1q1f" },
+  { title: "Cyberpunk 2077", image: "coaih8" },
 ];
 
-function Tile({ index, className, label = true }: { index: number; className?: string; label?: boolean }) {
+function Tile({ index, className }: { index: number; className?: string }) {
   const cover = COVERS[index % COVERS.length];
   return (
     <div
-      className={`flex aspect-[3/4] items-end rounded-[calc(var(--card-radius)*0.45)] p-1.5 text-[9px] leading-tight font-bold ${className ?? ""}`}
-      style={{ background: cover.bg, color: cover.fg }}
+      className={`relative aspect-[3/4] overflow-hidden rounded-[calc(var(--card-radius)*0.45)] bg-surface-raised ${className ?? ""}`}
     >
-      {label && <span className="line-clamp-3">{cover.title}</span>}
+      <Image src={coverUrl(cover.image)} alt={cover.title} fill sizes="160px" className="object-cover" />
     </div>
   );
 }
@@ -104,8 +104,8 @@ function KanbanDemo() {
       ))}
       <div className="absolute top-6 left-0 w-[calc((100%-0.75rem)/3)] animate-[lp-kanban_5s_var(--ease-spring)_infinite] px-1.5">
         <div className="flex items-center gap-1.5 rounded-[5px] border border-border bg-surface-solid p-1 shadow-lg">
-          <Tile index={3} label={false} className="w-5 shrink-0" />
-          <span className="truncate text-text normal-case">Blue Prince</span>
+          <Tile index={3} className="w-5 shrink-0" />
+          <span className="truncate text-text normal-case">{COVERS[3].title}</span>
         </div>
       </div>
     </div>
@@ -321,6 +321,7 @@ export function Landing({ login }: { login: ReactNode }) {
             </li>
           ))}
         </ul>
+        <p className="font-label text-[11px] text-page-muted">Capas de exemplo via IGDB.com</p>
       </section>
 
       <section className="mx-auto w-full max-w-6xl px-[max(1rem,env(safe-area-inset-left))]">
