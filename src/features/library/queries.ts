@@ -85,7 +85,7 @@ export async function getEntryDetail(id: string) {
        game:games!inner(id, source, title, summary, cover_url, release_date, platforms, genres, franchise),
        review:reviews(body, is_private, updated_at),
        playthroughs(id, started_on, started_precision, finished_on, finished_precision, outcome, notes, hours),
-       journal_entries(id, entry_date, title, body, is_private, created_at),
+       journal_entries(id, entry_date, title, body, content, is_private, created_at),
        screenshots(id, storage_path, caption, journal_entry_id, is_private, width, height, created_at)`,
     )
     .eq("id", id)

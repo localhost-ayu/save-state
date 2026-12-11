@@ -39,14 +39,14 @@ export type Database = {
                   ]
                 },"journal_entries": {
                   Row: {
-                    "body": string,"created_at": string,"entry_date": string,"id": string,"is_private": boolean,"library_entry_id": string,"playthrough_id": string | null,"title": string | null,"updated_at": string,"user_id": string
+                    "body": string,"content": Json,"created_at": string,"entry_date": string,"id": string,"is_private": boolean,"library_entry_id": string,"playthrough_id": string | null,"title": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"created_at"?: string,"entry_date"?: string,"id"?: string,"is_private"?: boolean,"library_entry_id": string,"playthrough_id"?: string | null,"title"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "body": string,"content": Json,"created_at"?: string,"entry_date"?: string,"id"?: string,"is_private"?: boolean,"library_entry_id": string,"playthrough_id"?: string | null,"title"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "body"?: string,"created_at"?: string,"entry_date"?: string,"id"?: string,"is_private"?: boolean,"library_entry_id"?: string,"playthrough_id"?: string | null,"title"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "body"?: string,"content"?: Json,"created_at"?: string,"entry_date"?: string,"id"?: string,"is_private"?: boolean,"library_entry_id"?: string,"playthrough_id"?: string | null,"title"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
