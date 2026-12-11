@@ -8,18 +8,12 @@ import {
   MOTION_PRESETS,
   PRESET_LABELS,
   SPEED_RANGE,
+  SPRING_FIELDS,
   type MotionEffect,
   type MotionPreset,
   type MotionSettings,
-  type Spring,
 } from "../motion.config";
 import { useMotion } from "../use-motion";
-
-const SPRING_FIELDS: { key: keyof Spring; label: string; min: number; max: number; step: number }[] = [
-  { key: "stiffness", label: "Rigidez", min: 60, max: 800, step: 10 },
-  { key: "damping", label: "Amortecimento", min: 5, max: 60, step: 1 },
-  { key: "mass", label: "Massa", min: 0.5, max: 3, step: 0.1 },
-];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (

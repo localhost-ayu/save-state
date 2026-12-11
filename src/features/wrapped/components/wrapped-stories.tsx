@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useReducer, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { ThemeBackdrop } from "@/features/appearance/components/theme-style";
+import { prefersReducedMotion } from "@/features/motion/motion.config";
 import { cn } from "@/lib/cn";
 import type { Wrapped } from "../lib";
 import type { WrappedPage } from "../queries";
@@ -32,10 +33,6 @@ const SPRING = "cubic-bezier(0.34, 1.56, 0.64, 1)";
 function inEditor(target: EventTarget | null, player: HTMLDialogElement | null) {
   const dialog = target instanceof Element ? target.closest("dialog") : null;
   return dialog !== null && dialog !== player;
-}
-
-function reducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /** Past the first or last slide the drag resists more the further it goes, so it never runs away. */
@@ -149,7 +146,7 @@ export function WrappedStories({ wrapped, profile, closeHref, closeLabel, owner 
     if (!event.isPrimary) return;
     const start = press.current;
     const element = frame.current;
-    if (!start || !element || event.buttons === 0 || reducedMotion()) return;
+    if (!start || !element || event.buttons === 0 || prefersReducedMotion()) return;
     const dx = event.clientX - start.x;
     if (!start.dragging && (Math.abs(dx) < DRAG_START_PX || Math.abs(dx) < Math.abs(event.clientY - start.y))) return;
     start.dragging = true;

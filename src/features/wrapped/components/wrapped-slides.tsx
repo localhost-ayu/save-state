@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { GameCover } from "@/features/library/components/game-cover";
 import { PlatinumTrophy } from "@/features/library/components/platinum-trophy";
+import { prefersReducedMotion } from "@/features/motion/motion.config";
 import { formatHours } from "@/features/playthroughs/lib";
 import { cn } from "@/lib/cn";
 import { mediaUrl } from "@/lib/media";
@@ -40,7 +41,6 @@ const MONTHS = [
 
 const DIGITS = "01234567890123456789".split("");
 const MONTH_STEP_MS = 1400;
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 const title = "font-display text-[2rem] leading-[1.1] font-bold";
 const label = "font-label text-[11px] leading-none font-semibold tracking-[0.08em] uppercase";
@@ -62,17 +62,17 @@ function shortDate(date: string) {
 }
 
 function subscribeReducedMotion(onChange: () => void) {
-  const query = window.matchMedia(REDUCED_MOTION);
+  const query = window.matchMedia("(prefers-reduced-motion: reduce)");
   query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
+  window.addEventListener("save-state:preference", onChange);
+  return () => {
+    query.removeEventListener("change", onChange);
+    window.removeEventListener("save-state:preference", onChange);
+  };
 }
 
 function useReducedMotion() {
-  return useSyncExternalStore(
-    subscribeReducedMotion,
-    () => window.matchMedia(REDUCED_MOTION).matches,
-    () => false,
-  );
+  return useSyncExternalStore(subscribeReducedMotion, prefersReducedMotion, () => false);
 }
 
 function SaveIcon({ className }: { className?: string }) {

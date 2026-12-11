@@ -16,6 +16,27 @@ describe("parseMotion", () => {
     expect(parsed?.spring).toEqual({ ...MOTION_PRESETS.default.spring, damping: 10 });
     expect(parsed?.disabled).toEqual(["stagger"]);
   });
+
+  it("falls back to the default preset for out-of-range or garbage fields", () => {
+    const parsed = parseMotion(
+      JSON.stringify({
+        preset: "turbo",
+        intensity: "abc",
+        speed: 0,
+        spring: { stiffness: 9999, damping: 30, mass: null },
+        disabled: ["reveal", "confetti", "toString", 3],
+      }),
+    );
+    const { preset, intensity, speed, spring } = MOTION_PRESETS.default;
+    expect(parsed).toEqual({
+      preset,
+      intensity,
+      speed,
+      spring: { ...spring, damping: 30 },
+      disabled: ["reveal"],
+    });
+    expect(parseMotion(JSON.stringify({ disabled: "stagger", spring: 1 }))).toEqual(MOTION_PRESETS.default);
+  });
 });
 
 describe("MOTION_BOOT_SCRIPT", () => {

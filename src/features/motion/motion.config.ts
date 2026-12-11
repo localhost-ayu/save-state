@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 export const MOTION_STORAGE_KEY = "save-state:motion";
 
 export const MOTION_EFFECTS = {
@@ -41,20 +43,48 @@ export const PRESET_LABELS: Record<MotionPreset, string> = {
 
 export const SPEED_RANGE = { min: 0.25, max: 2 } as const;
 
+export const SPRING_FIELDS: { key: keyof Spring; label: string; min: number; max: number; step: number }[] = [
+  { key: "stiffness", label: "Rigidez", min: 60, max: 800, step: 10 },
+  { key: "damping", label: "Amortecimento", min: 5, max: 60, step: 1 },
+  { key: "mass", label: "Massa", min: 0.5, max: 3, step: 0.1 },
+];
+
+const fallback = MOTION_PRESETS.default;
+
+function springField(key: keyof Spring) {
+  const field = SPRING_FIELDS.find((f) => f.key === key)!;
+  return z.number().min(field.min).max(field.max).catch(fallback.spring[key]);
+}
+
+const motionSchema = z.object({
+  preset: z.enum(["off", "subtle", "default", "playful", "custom"]).catch(fallback.preset),
+  intensity: z.number().min(0).max(100).catch(fallback.intensity),
+  speed: z.number().min(SPEED_RANGE.min).max(SPEED_RANGE.max).catch(fallback.speed),
+  spring: z
+    .object({ stiffness: springField("stiffness"), damping: springField("damping"), mass: springField("mass") })
+    .catch(fallback.spring),
+  disabled: z
+    .array(z.unknown())
+    .transform((list) =>
+      list.filter(
+        (effect): effect is MotionEffect => typeof effect === "string" && Object.hasOwn(MOTION_EFFECTS, effect),
+      ),
+    )
+    .catch([]),
+});
+
 export function parseMotion(raw: string | null): MotionSettings | null {
   if (!raw) return null;
   try {
-    const value = JSON.parse(raw) as Partial<MotionSettings>;
-    const base = MOTION_PRESETS.default;
-    return {
-      ...base,
-      ...value,
-      spring: { ...base.spring, ...value.spring },
-      disabled: (value.disabled ?? []).filter((effect) => effect in MOTION_EFFECTS),
-    };
+    return motionSchema.parse(JSON.parse(raw));
   } catch {
     return null;
   }
+}
+
+export function prefersReducedMotion() {
+  const { motion } = document.documentElement.dataset;
+  return motion === "off" || (motion !== "on" && matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
 
 /** Writes the settings onto <html>. Self-contained on purpose: it is also inlined as the pre-paint boot script. */

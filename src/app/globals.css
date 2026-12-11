@@ -73,9 +73,7 @@ body {
   }
 }
 
-/* Motion: one easing family for the whole app; prefers-reduced-motion flattens all of it below.
-   --motion-speed divides every duration (use calc(N * var(--ms))), --motion-intensity scales distances.
-   Both, and --ease-spring, are overridden on <html> by the Motion settings (features/motion). */
+/* Motion: one easing family for the whole app; prefers-reduced-motion flattens all of it below. */
 :root {
   --motion-speed: 1;
   --motion-intensity: 1;
@@ -489,7 +487,6 @@ dialog[open]::backdrop {
   }
 }
 
-/* The OS setting applies until the user picks a level in Ajustes > Movimento; "Desligado" flattens the same way. */
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion="on"]) {
     &,
@@ -534,7 +531,6 @@ dialog[open]::backdrop {
   }
 }
 
-/* Per-effect switches from the Motion settings. */
 :root[data-motion-skip~="stagger"] .stagger > *,
 :root[data-motion-skip~="countUp"] .roll,
 :root[data-motion-skip~="squash"] :is(.animate-land, .animate-drop),

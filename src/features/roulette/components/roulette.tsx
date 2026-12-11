@@ -8,6 +8,7 @@ import { GameCover } from "@/features/library/components/game-cover";
 import { StatusBadge } from "@/features/library/components/status-badge";
 import { GAME_STATUSES, PRIORITY_LABELS, STATUS_LABELS } from "@/features/library/constants";
 import type { LibraryEntry } from "@/features/library/queries";
+import { prefersReducedMotion } from "@/features/motion/motion.config";
 import { cn } from "@/lib/cn";
 import type { GameStatus } from "@/types/database";
 import { DEFAULT_ROULETTE_STATUSES, chanceOf, filterCandidates, pickWeighted } from "../lib";
@@ -45,7 +46,7 @@ export function Roulette({ entries }: { entries: LibraryEntry[] }) {
     if (!winner) return;
     setResult(null);
     setMessage(null);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = prefersReducedMotion();
     // On phones the reel sits below the controls: bring it on screen so the spin is seen.
     stage.current?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
 

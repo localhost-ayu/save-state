@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { useLocalPreference } from "@/lib/use-local-preference";
 import { MOTION_PRESETS, MOTION_STORAGE_KEY, applyMotion, parseMotion, type MotionSettings } from "./motion.config";
 
@@ -12,7 +12,6 @@ function subscribeReduced(onChange: () => void) {
   return () => query.removeEventListener("change", onChange);
 }
 
-/** Current motion settings: the stored choice, else Off when the OS asks for reduced motion, else Default. */
 export function useMotion() {
   const [raw, setRaw] = useLocalPreference(MOTION_STORAGE_KEY, "");
   const reduced = useSyncExternalStore(
@@ -23,10 +22,17 @@ export function useMotion() {
   const stored = useMemo(() => parseMotion(raw), [raw]);
   const settings = stored ?? (reduced ? MOTION_PRESETS.off : MOTION_PRESETS.default);
 
-  useEffect(() => applyMotion(stored), [stored]);
-
-  const update = useCallback((next: MotionSettings) => setRaw(JSON.stringify(next)), [setRaw]);
-  const reset = useCallback(() => setRaw(""), [setRaw]);
+  const update = useCallback(
+    (next: MotionSettings) => {
+      applyMotion(next);
+      setRaw(JSON.stringify(next));
+    },
+    [setRaw],
+  );
+  const reset = useCallback(() => {
+    applyMotion(null);
+    setRaw("");
+  }, [setRaw]);
 
   return { settings, isCustomized: stored !== null, update, reset };
 }
