@@ -42,7 +42,7 @@ export async function getEntryDetail(id: string) {
     .from("library_entries")
     .select(
       `id, status, platform, ownership, rating, is_platinum, is_favorite, expectation, priority,
-       custom_cover_path, created_at,
+       custom_cover_path, created_at, steam_minutes,
        game:games!inner(id, source, title, summary, cover_url, release_date, platforms, genres, franchise),
        review:reviews(body, is_private, updated_at),
        playthroughs(id, started_on, started_precision, finished_on, finished_precision, outcome, notes, hours),

@@ -57,7 +57,15 @@ function HoursField({ entryId, playthrough }: { entryId: string; playthrough: Pl
   );
 }
 
-export function PlaythroughSection({ entryId, playthroughs }: { entryId: string; playthroughs: Playthrough[] }) {
+export function PlaythroughSection({
+  entryId,
+  playthroughs,
+  steamMinutes,
+}: {
+  entryId: string;
+  playthroughs: Playthrough[];
+  steamMinutes: number | null;
+}) {
   const [open, setOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const [start, setStart] = useState<PartialDateValue>({ date: null, precision: "day" });
@@ -102,6 +110,11 @@ export function PlaythroughSection({ entryId, playthroughs }: { entryId: string;
           {total > 0 && (
             <span className="font-label text-xs tracking-[0.06em] text-muted uppercase">
               Total {formatHours(total)}
+            </span>
+          )}
+          {!!steamMinutes && (
+            <span className="font-label text-xs tracking-[0.06em] text-muted uppercase">
+              Steam {formatHours(steamMinutes / 60)}
             </span>
           )}
           <Button variant="ghost" onClick={() => setOpen((value) => !value)}>
