@@ -6,6 +6,7 @@ import { JournalSection } from "@/features/journal/components/journal-section";
 import { ReviewEditor } from "@/features/journal/components/review-editor";
 import { CoverEditor } from "@/features/library/components/cover-editor";
 import { EntryEditor } from "@/features/library/components/entry-editor";
+import { GameDetailSkeleton } from "@/features/library/components/skeletons";
 import { getEntryDetail } from "@/features/library/queries";
 import { PlaythroughSection } from "@/features/playthroughs/components/playthrough-section";
 import { ScreenshotSection } from "@/features/screenshots/components/screenshot-section";
@@ -87,7 +88,7 @@ async function GameDetail({ params }: PageProps<"/games/[id]">) {
 export default function GamePage(props: PageProps<"/games/[id]">) {
   return (
     <Page>
-      <Suspense fallback={<p className="self-start rounded-control scrim px-3 py-2 text-page">Carregando…</p>}>
+      <Suspense fallback={<GameDetailSkeleton />}>
         <GameDetail {...props} />
       </Suspense>
     </Page>

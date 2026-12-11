@@ -1,6 +1,22 @@
-# Save State
+<p align="center">
+  <img src=".github/icon.svg" alt="Save State" width="96" height="96" />
+</p>
 
-[English](README.md) · **Português**
+<h1 align="center">Save State</h1>
+
+<p align="center">
+  <a href="https://github.com/localhost-ayu/save-state/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/localhost-ayu/save-state/ci.yml?branch=main&label=CI" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue" alt="License: PolyForm Noncommercial" /></a>
+  <img src="https://img.shields.io/badge/Next.js-16.4-black?logo=nextdotjs" alt="Next.js 16.4" />
+  <img src="https://img.shields.io/badge/React-19.3-149eca?logo=react&logoColor=white" alt="React 19.3" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white" alt="TypeScript 5" />
+  <img src="https://img.shields.io/badge/Supabase-Postgres-3ecf8e?logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-4-06b6d4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Node-24-5fa04e?logo=nodedotjs&logoColor=white" alt="Node 24" />
+  <a href="https://savestate.grazzioli.dev"><img src="https://img.shields.io/badge/Live-savestate.grazzioli.dev-7fd1ff" alt="Live: savestate.grazzioli.dev" /></a>
+</p>
+
+<p align="center"><a href="README.md">English</a> · <strong>Português</strong></p>
 
 Um diário pessoal de jogos: sua biblioteca, jornadas, reviews, screenshots e um perfil público com a sua cara. Feito para o celular tanto quanto para o computador.
 
@@ -34,6 +50,13 @@ Um resumo do ano que abre de 1º de dezembro a 3 de janeiro (horário de São Pa
 - A versão pública só existe para perfis públicos e nunca mostra reviews ou registros do diário privados.
 - **Imagem para compartilhar**: o último slide mostra a imagem de story (1080×1920) com Compartilhar (Web Share API, quando o aparelho compartilha arquivos) e Baixar. Ela fica em `/u/<username>/wrapped/<ano>/story`, para a dona ou para perfis públicos. A retrospectiva pública também ganha uma imagem Open Graph de 1200×630. As duas usam as cores e a fonte do tema; capa que não carrega vira o disquete vazio.
 - **Movimento**: os slides acompanham o arraste, os números rolam e a linha do tempo dos meses anda sozinha. Com movimento reduzido ligado, os slides só aparecem com fade, os números já mostram o valor final e a linha do tempo abre no mês com mais horas e só muda quando você toca num mês.
+
+## Exportar dados
+
+`GET /api/export?format=json|csv` baixa os seus dados, gerados na hora e nunca guardados. Sem login, a resposta é 401. No app, fica em Ajustes → Perfil.
+
+- **JSON**: e-mail da conta, perfil, tema, biblioteca, os jogos do catálogo que você usa, jornadas, reviews, diário, metadados das screenshots e as escolhas da Retrospectiva. As imagens não vão no arquivo: `media.files` lista cada caminho do Storage com uma URL assinada que vale 7 dias (`media.expiresAt`).
+- **CSV**: uma linha por jogo da biblioteca com título, plataforma, status, nota, platina, posse, horas totais e início e fim da jornada mais recente (pela data de fim, depois pela de início). As datas mantêm a precisão (`2025`, `2025-03`, `2025-03-14`). UTF-8 com BOM para o Excel abrir os acentos certos; células de texto que começam com `=`, `+`, `-`, `@`, tab ou retorno de carro ganham um `'` na frente, para a planilha nunca rodá-las como fórmula.
 
 ## Prints
 
@@ -82,12 +105,16 @@ Cole o link do seu perfil da Steam (`steamcommunity.com/id/<nome>` ou `/profiles
 - **Sincronizar de novo**: atualiza só as horas da Steam dos jogos já importados (ou que já estão na biblioteca pelo IGDB) e lista os jogos novos para importar.
 - **Duplicados**: as mesmas regras da importação de CSV, mais o app id da Steam.
 
-## Refinos para a v1
+## Próximos passos
 
-O que falta antes da primeira versão pública:
+No ar em [savestate.grazzioli.dev](https://savestate.grazzioli.dev). O que vem por aí:
 
-- Deploy de produção na Vercel com um projeto Supabase hospedado.
-- Revisão visual de todos os temas prontos, Papel e Vidro principalmente.
+- Uma retrospectiva anual (Wrapped) com os seus números.
+- Busca e paginação na biblioteca, exportação de dados.
+- Importação de CSV e do Backloggd, sincronização com Steam e RetroAchievements.
+- Reviews e galeria no perfil público, um caderno no estilo blog.
+- Nova landing page, SEO e imagens de compartilhamento, e-mails com a identidade do app.
+- Testes end-to-end.
 
 ## Stack
 
@@ -136,18 +163,31 @@ npm run dev
 
 Abra [localhost:3000](http://localhost:3000). No Supabase, adicione `http://localhost:3000/auth/callback` (e a URL de produção) em Authentication → URL Configuration → Redirect URLs.
 
+### Testes end-to-end
+
+O Playwright usa o app de verdade com o Supabase local e entra pelo link mágico capturado no servidor de e-mail local. Cada teste cria o próprio usuário e cadastra jogos manualmente, então as chaves da IGDB não são necessárias.
+
+```bash
+npm run db:start
+npx playwright install chromium
+npm run build && npm run test:e2e
+```
+
+O app precisa da URL e das chaves do Supabase local no `.env.local`. O CI roda a mesma suíte no job `e2e` e publica o relatório e os traces quando falha.
+
 ## Scripts
 
-| Script                                | O que faz                                                   |
-| ------------------------------------- | ----------------------------------------------------------- |
-| `dev` / `build` / `start`             | Next.js                                                     |
-| `lint`, `typecheck`, `test`, `format` | Qualidade de código                                         |
-| `check`                               | Lint, typecheck e testes                                    |
-| `db:start` / `db:stop` / `db:reset`   | Supabase local                                              |
-| `db:migration <nome>`                 | Nova migration                                              |
-| `db:push`                             | Aplica as migrations no projeto vinculado                   |
-| `db:types`                            | Gera os tipos do banco em `src/types/database.generated.ts` |
-| `docker:up` / `docker:down`           | Sobe ou derruba o container do app                          |
+| Script                                | O que faz                                                        |
+| ------------------------------------- | ---------------------------------------------------------------- |
+| `dev` / `build` / `start`             | Next.js                                                          |
+| `lint`, `typecheck`, `test`, `format` | Qualidade de código                                              |
+| `test:e2e`                            | Testes end-to-end com Playwright (precisa de `db:start` e build) |
+| `check`                               | Lint, typecheck e testes                                         |
+| `db:start` / `db:stop` / `db:reset`   | Supabase local                                                   |
+| `db:migration <nome>`                 | Nova migration                                                   |
+| `db:push`                             | Aplica as migrations no projeto vinculado                        |
+| `db:types`                            | Gera os tipos do banco em `src/types/database.generated.ts`      |
+| `docker:up` / `docker:down`           | Sobe ou derruba o container do app                               |
 
 ## Deploy
 

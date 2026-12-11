@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DeleteAccount } from "@/features/account/components/delete-account";
+import { ExportData } from "@/features/account/components/export-data";
 import { ProfileForm } from "@/features/profile/components/profile-form";
 import { getMyProfileSettings } from "@/features/profile/queries";
 import { Page } from "@/components/page";
@@ -12,6 +13,7 @@ async function ProfileLoader() {
   return (
     <div className="flex flex-col gap-6">
       <ProfileForm {...settings} />
+      <ExportData />
       <DeleteAccount username={settings.profile.username} />
     </div>
   );

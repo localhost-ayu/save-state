@@ -115,9 +115,10 @@ export default function PrivacyPage() {
           <li>pedir a exclusão da conta e de todo o conteúdo;</li>
         </ul>
         <p>
-          A exclusão fica em Ajustes → Perfil → Excluir conta. Para os demais pedidos, enquanto a exportação não está
-          disponível no app, basta escrever para {email}. A resposta sai em até 15 dias. Você também pode reclamar à
-          Autoridade Nacional de Proteção de Dados (ANPD).
+          A cópia dos seus dados fica em Ajustes → Perfil → Exportar meus dados: um arquivo JSON com tudo o que você
+          registrou e um CSV da biblioteca, em formatos abertos que outros serviços conseguem ler. A exclusão fica em
+          Ajustes → Perfil → Excluir conta. Para os demais pedidos, basta escrever para {email}. A resposta sai em até
+          15 dias. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
         </p>
       </section>
 
