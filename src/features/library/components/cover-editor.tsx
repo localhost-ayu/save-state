@@ -40,6 +40,7 @@ export function CoverEditor({ entryId, title, coverUrl, customCoverPath }: Props
         customCoverPath={customCoverPath}
         sizes="256px"
         priority
+        transitionName={`cover-${entryId}`}
         className="w-full max-w-64 rounded-card"
       />
       <div className="flex flex-wrap gap-2">

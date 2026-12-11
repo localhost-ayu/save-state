@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { signOut } from "@/features/auth/actions";
 import { mediaUrl } from "@/lib/media";
 
@@ -14,6 +14,33 @@ export function ProfileMenu({ username, displayName, avatarPath }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const name = displayName ?? username;
+  // Mobile sheet: drag down to dismiss; dragging up stretches with growing resistance (rubber band).
+  const [drag, setDrag] = useState<number | null>(null);
+  const start = useRef<{ y: number; t: number } | null>(null);
+  const dragged = useRef(false);
+
+  function onSheetDown(event: ReactPointerEvent) {
+    if (event.pointerType === "mouse" || window.matchMedia("(min-width: 640px)").matches) return;
+    start.current = { y: event.clientY, t: performance.now() };
+    dragged.current = false;
+  }
+
+  function onSheetMove(event: ReactPointerEvent) {
+    if (!start.current) return;
+    const dy = event.clientY - start.current.y;
+    if (!dragged.current && Math.abs(dy) < 6) return;
+    dragged.current = true;
+    setDrag(dy > 0 ? dy : -(1 - 1 / ((-dy * 0.55) / 200 + 1)) * 200);
+  }
+
+  function onSheetUp(event: ReactPointerEvent) {
+    const from = start.current;
+    start.current = null;
+    if (!from || drag === null) return setDrag(null);
+    const velocity = (event.clientY - from.y) / Math.max(1, performance.now() - from.t);
+    setDrag(null);
+    if (drag > 90 || velocity > 0.6) setOpen(false);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -39,7 +66,7 @@ export function ProfileMenu({ username, displayName, avatarPath }: Props) {
         aria-expanded={open}
         aria-label={`Menu de ${name}`}
         onClick={() => setOpen((value) => !value)}
-        className="flex size-11 items-center justify-center overflow-hidden rounded-pill border-2 border-border bg-surface-raised font-display font-bold text-text hover:border-accent"
+        className="flex size-11 press items-center justify-center overflow-hidden rounded-pill border-2 border-border bg-surface-raised font-display font-bold text-text transition hover:border-accent"
       >
         {avatarPath ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -49,12 +76,25 @@ export function ProfileMenu({ username, displayName, avatarPath }: Props) {
         )}
       </button>
 
-      {open && <div aria-hidden="true" className="fixed inset-0 z-30 bg-black/50 sm:hidden" />}
+      {open && (
+        <div aria-hidden="true" className="fixed inset-0 z-30 animate-[fade-in_200ms_ease-out] bg-black/50 sm:hidden" />
+      )}
       {open && (
         <div
           role="menu"
           aria-label="Conta"
-          className="fixed inset-x-0 bottom-0 z-40 flex flex-col gap-0.5 rounded-t-card border border-border bg-surface-solid p-3 pb-[max(1rem,env(safe-area-inset-bottom))] text-text shadow-2xl sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:bottom-auto sm:mt-2 sm:w-64 sm:rounded-card sm:p-1.5"
+          onPointerDown={onSheetDown}
+          onPointerMove={onSheetMove}
+          onPointerUp={onSheetUp}
+          onPointerCancel={onSheetUp}
+          onClickCapture={(event) => {
+            if (!dragged.current || event.detail === 0) return;
+            dragged.current = false;
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+          style={drag === null ? undefined : { transform: `translateY(${drag}px)`, transition: "none" }}
+          className="fixed inset-x-0 bottom-0 z-40 flex animate-[sheet-up_320ms_var(--ease-out-expo)] touch-none flex-col gap-0.5 rounded-t-card border border-border bg-surface-solid p-3 pb-[max(1rem,env(safe-area-inset-bottom))] text-text shadow-2xl transition-transform duration-400 ease-spring sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:bottom-auto sm:mt-2 sm:w-64 sm:origin-top-right sm:animate-[pop-in_220ms_var(--ease-spring)] sm:touch-auto sm:rounded-card sm:p-1.5"
         >
           <span aria-hidden="true" className="mx-auto mb-2 h-1 w-10 rounded-full bg-border-strong sm:hidden" />
           <div className="flex flex-col px-3 py-2">
