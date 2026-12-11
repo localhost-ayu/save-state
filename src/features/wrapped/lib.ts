@@ -90,6 +90,7 @@ export type Wrapped = {
   highestRated: WrappedGame | null;
   firstFinished: WrappedGame | null;
   lastFinished: WrappedGame | null;
+  played: WrappedGame[];
   finished: WrappedGame[];
   reviews: WrappedReview[];
   topFive: WrappedGame[];
@@ -244,6 +245,7 @@ export function aggregateWrapped({ year, entries, picks, cover, visibility, toda
     highestRated,
     firstFinished: finished[0] ?? null,
     lastFinished: finished[finished.length - 1] ?? null,
+    played: visibility === "public" ? [] : played,
     finished,
     reviews,
     topFive: top.games,

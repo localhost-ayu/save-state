@@ -29,7 +29,7 @@ export async function signInWithEmail(_: LoginState, formData: FormData): Promis
   });
   if (error) return { status: "error", message: error.message };
 
-  return { status: "sent", message: "Enviamos um link de acesso para o seu e-mail." };
+  return { status: "sent", message: `Enviamos um link de acesso para ${parsed.data.email}.` };
 }
 
 export async function signOut() {

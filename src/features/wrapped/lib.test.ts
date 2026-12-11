@@ -236,6 +236,12 @@ describe("aggregateWrapped", () => {
     ]);
   });
 
+  it("keeps the played list out of the public version", () => {
+    const entries = [entry("played", { playthroughs: [completed("2026-03-01", "2026-04-01", 10)] })];
+    expect(aggregate(entries).played.map((game) => game.id)).toEqual(["played"]);
+    expect(aggregate(entries, { visibility: "public" }).played).toEqual([]);
+  });
+
   it("uses the original cover when preferred", () => {
     const entries = [
       entry("a", { custom_cover_path: "u/covers/a.webp", playthroughs: [completed("2026-01-01", "2026-01-02")] }),

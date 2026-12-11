@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { DeleteAccount } from "@/features/account/components/delete-account";
 import { ProfileForm } from "@/features/profile/components/profile-form";
 import { getMyProfileSettings } from "@/features/profile/queries";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Perfil" };
 
@@ -18,8 +19,10 @@ async function ProfileLoader() {
 
 export default function ProfileSettingsPage() {
   return (
-    <Suspense fallback={<p className="self-start rounded-control scrim px-3 py-2 text-page">Carregando…</p>}>
-      <ProfileLoader />
-    </Suspense>
+    <Page>
+      <Suspense fallback={<p className="self-start rounded-control scrim px-3 py-2 text-page">Carregando…</p>}>
+        <ProfileLoader />
+      </Suspense>
+    </Page>
   );
 }
