@@ -3,6 +3,7 @@ import Link from "next/link";
 import { type CSSProperties, Suspense } from "react";
 import { AddGame } from "@/features/library/components/add-game";
 import { GameCard } from "@/features/library/components/game-card";
+import { LibrarySkeleton } from "@/features/library/components/skeletons";
 import { LibraryFilters, type LibraryFilter } from "@/features/library/components/library-filters";
 import { GAME_STATUSES } from "@/features/library/constants";
 import { getLibrary } from "@/features/library/queries";
@@ -75,7 +76,7 @@ export default function LibraryPage(props: PageProps<"/library">) {
   return (
     <Page>
       <div className="flex flex-col gap-5">
-        <Suspense fallback={<p className="self-start rounded-control scrim px-3 py-2 text-page">Carregando…</p>}>
+        <Suspense fallback={<LibrarySkeleton />}>
           <Library {...props} />
         </Suspense>
       </div>
