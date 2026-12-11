@@ -359,7 +359,11 @@ function Timeline({ wrapped, paused }: SlideOptions) {
                   </span>
                 </div>
                 <p className="mt-3.5 text-sm leading-[1.3] text-muted">
-                  {summary.length > 0 ? summary.join(" · ") : "Nenhum jogo finalizado ou iniciado"}
+                  {summary.length > 0
+                    ? summary.join(" · ")
+                    : wrapped.played.length > 0
+                      ? "Nenhum jogo finalizado ou iniciado"
+                      : "Nenhum jogo finalizado"}
                 </p>
                 <div className="mt-3.5 flex h-[5.25rem] items-stretch gap-2">
                   {shown.map((game) => (
