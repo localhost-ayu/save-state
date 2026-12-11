@@ -3,7 +3,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { cn } from "@/lib/cn";
 
 const SECTIONS = [
@@ -16,6 +16,14 @@ const SECTIONS = [
     icon: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h.01M15.5 15.5h.01M12 12h.01",
   },
 ] as const;
+
+const WRAPPED = {
+  href: "/wrapped",
+  label: "Retrospectiva",
+  icon: "M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z",
+} as const;
+
+type WrappedYear = number | null;
 
 function Icon({ path, className }: { path: string; className?: string }) {
   return (
@@ -43,29 +51,51 @@ type IsCurrent = (href: string) => boolean;
 
 const NONE: IsCurrent = () => false;
 
-function DesktopLinks({ isCurrent }: { isCurrent: IsCurrent }) {
+/** Moving right along the tabs slides content forward, moving left slides it back. */
+function direction(isCurrent: IsCurrent, index: number) {
+  const current = SECTIONS.findIndex((section) => isCurrent(section.href));
+  if (current === -1 || current === index) return undefined;
+  return [index > current ? "nav-forward" : "nav-back"];
+}
+
+function DesktopLinks({ isCurrent, wrappedYear }: { isCurrent: IsCurrent; wrappedYear?: WrappedYear }) {
   return (
     <nav aria-label="Principal" className="hidden flex-1 gap-1 sm:flex">
-      {SECTIONS.map((section) => {
+      {SECTIONS.map((section, index) => {
         const current = isCurrent(section.href);
         return (
           <Link
             key={section.href}
             href={section.href as Route}
+            transitionTypes={direction(isCurrent, index)}
             aria-current={current ? "page" : undefined}
             className={cn(
-              "relative flex h-11 items-center gap-2 rounded-control px-3 text-sm whitespace-nowrap hover:bg-surface-raised",
+              "relative flex h-11 press items-center gap-2 rounded-control px-3 text-sm whitespace-nowrap transition hover:bg-surface-raised",
               current ? "font-semibold text-text" : "text-muted hover:text-text",
             )}
           >
             <Icon path={section.icon} className="size-[18px]" />
             {section.label}
             {current && (
-              <span aria-hidden="true" className="absolute inset-x-3 bottom-0.5 h-0.5 rounded-full bg-accent" />
+              <ViewTransition name="nav-underline" share="pill" default="none">
+                <span aria-hidden="true" className="absolute inset-x-3 bottom-0.5 h-0.5 rounded-full bg-accent" />
+              </ViewTransition>
             )}
           </Link>
         );
       })}
+      {wrappedYear && (
+        <Link
+          href={WRAPPED.href}
+          aria-current={isCurrent(WRAPPED.href) ? "page" : undefined}
+          className="flex h-11 items-center gap-2 rounded-control px-3 text-sm font-semibold whitespace-nowrap text-accent-text hover:bg-surface-raised"
+        >
+          <Icon path={WRAPPED.icon} className="size-[18px]" />
+          <span className="sr-only lg:not-sr-only">
+            {WRAPPED.label} {wrappedYear}
+          </span>
+        </Link>
+      )}
     </nav>
   );
 }
@@ -75,57 +105,76 @@ function SectionTitle({ isCurrent }: { isCurrent: IsCurrent }) {
   return <span className="flex-1 font-display text-lg font-bold sm:hidden">{section?.label ?? "Save State"}</span>;
 }
 
-function BottomLinks({ isCurrent }: { isCurrent: IsCurrent }) {
+function BottomLinks({ isCurrent, wrappedYear }: { isCurrent: IsCurrent; wrappedYear?: WrappedYear }) {
   return (
     <nav
       aria-label="Principal"
       data-bottom-nav=""
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-x-0 border-b-0 surface px-1 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-text sm:hidden"
+      style={{ viewTransitionName: "bottom-nav" }}
+      className={cn(
+        "fixed inset-x-0 bottom-0 z-30 grid border-x-0 border-b-0 surface px-1 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-text sm:hidden",
+        wrappedYear ? "grid-cols-5" : "grid-cols-4",
+      )}
     >
-      {SECTIONS.map((section) => {
+      {SECTIONS.map((section, index) => {
         const current = isCurrent(section.href);
         return (
           <Link
             key={section.href}
             href={section.href as Route}
+            transitionTypes={direction(isCurrent, index)}
             aria-current={current ? "page" : undefined}
             className={cn(
-              "flex min-h-13 flex-col items-center justify-center gap-1 text-[11px]",
+              "flex min-h-13 press flex-col items-center justify-center gap-1 text-[11px] transition",
               current ? "font-semibold text-text" : "text-muted",
             )}
           >
-            <span
-              className={cn(
-                "flex h-7 w-13 items-center justify-center rounded-pill",
-                current && "bg-surface-raised ring-1 ring-border-strong",
+            <span className="relative flex h-7 w-13 items-center justify-center">
+              {current && (
+                <ViewTransition name="nav-pill" share="pill" default="none">
+                  <span aria-hidden="true" className="absolute inset-0 rounded-pill bg-accent-fill" />
+                </ViewTransition>
               )}
-            >
-              <Icon path={section.icon} className="size-5" />
+              <Icon path={section.icon} className={cn("relative size-5", current && "text-accent-fill-contrast")} />
             </span>
             {section.label}
           </Link>
         );
       })}
+      {wrappedYear && (
+        <Link
+          href={WRAPPED.href}
+          aria-current={isCurrent(WRAPPED.href) ? "page" : undefined}
+          className="flex min-h-13 flex-col items-center justify-center gap-1 text-[11px] font-semibold text-accent-text"
+        >
+          <span className="flex h-7 w-13 items-center justify-center rounded-pill bg-accent-fill text-accent-fill-contrast">
+            <Icon path={WRAPPED.icon} className="size-5" />
+          </span>
+          {WRAPPED.label}
+        </Link>
+      )}
     </nav>
   );
 }
 
-function DesktopNavLive() {
-  return <DesktopLinks isCurrent={useCurrent()} />;
+type WrappedProps = { wrappedYear?: WrappedYear };
+
+function DesktopNavLive({ wrappedYear }: WrappedProps) {
+  return <DesktopLinks isCurrent={useCurrent()} wrappedYear={wrappedYear} />;
 }
 
 function SectionTitleLive() {
   return <SectionTitle isCurrent={useCurrent()} />;
 }
 
-function BottomNavLive() {
-  return <BottomLinks isCurrent={useCurrent()} />;
+function BottomNavLive({ wrappedYear }: WrappedProps) {
+  return <BottomLinks isCurrent={useCurrent()} wrappedYear={wrappedYear} />;
 }
 
-export function DesktopNav() {
+export function DesktopNav({ wrappedYear }: WrappedProps) {
   return (
-    <Suspense fallback={<DesktopLinks isCurrent={NONE} />}>
-      <DesktopNavLive />
+    <Suspense fallback={<DesktopLinks isCurrent={NONE} wrappedYear={wrappedYear} />}>
+      <DesktopNavLive wrappedYear={wrappedYear} />
     </Suspense>
   );
 }
@@ -138,10 +187,10 @@ export function MobileSectionTitle() {
   );
 }
 
-export function BottomNav() {
+export function BottomNav({ wrappedYear }: WrappedProps) {
   return (
-    <Suspense fallback={<BottomLinks isCurrent={NONE} />}>
-      <BottomNavLive />
+    <Suspense fallback={<BottomLinks isCurrent={NONE} wrappedYear={wrappedYear} />}>
+      <BottomNavLive wrappedYear={wrappedYear} />
     </Suspense>
   );
 }
