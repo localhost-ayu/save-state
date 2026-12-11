@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { GAME_STATUSES, OWNERSHIP_TYPES } from "./constants";
+import { cursorSchema } from "./pagination";
 
 const rating = z
   .number()
@@ -37,6 +38,13 @@ export const customCoverSchema = z.object({
   path: z.string().max(300).nullable(),
 });
 
+export const libraryPageSchema = z.object({
+  status: z.enum([...GAME_STATUSES, "platinum"]).optional(),
+  search: z.string().trim().max(300).optional(),
+  cursor: cursorSchema.optional(),
+});
+
 export type AddIgdbGameInput = z.input<typeof addIgdbGameSchema>;
 export type CreateManualGameInput = z.input<typeof createManualGameSchema>;
 export type UpdateEntryInput = z.input<typeof updateEntrySchema>;
+export type LibraryPageInput = z.input<typeof libraryPageSchema>;

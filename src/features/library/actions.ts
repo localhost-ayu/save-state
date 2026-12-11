@@ -14,12 +14,27 @@ import {
   addIgdbGameSchema,
   createManualGameSchema,
   customCoverSchema,
+  libraryPageSchema,
   updateEntrySchema,
   type AddIgdbGameInput,
   type CreateManualGameInput,
+  type LibraryPageInput,
   type UpdateEntryInput,
 } from "./schemas";
 import { upsertIgdbGame } from "./catalog";
+import { getLibraryPage, type LibraryPage } from "./queries";
+
+export async function loadLibraryPage(input: LibraryPageInput): Promise<ActionResult<LibraryPage>> {
+  await requireUser();
+  const parsed = libraryPageSchema.safeParse(input);
+  if (!parsed.success) return validationError(parsed.error);
+  const { cursor, ...filters } = parsed.data;
+  try {
+    return ok(await getLibraryPage(filters, cursor));
+  } catch {
+    return fail("Não foi possível carregar mais jogos");
+  }
+}
 
 export async function searchIgdb(term: string): Promise<ActionResult<IgdbGame[]>> {
   await requireUser();
