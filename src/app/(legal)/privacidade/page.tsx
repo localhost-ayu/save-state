@@ -39,6 +39,9 @@ export default function PrivacyPage() {
             diário, screenshots e artes que você enviar.
           </li>
           <li>
+            <strong>Steam:</strong> se você conectar, o SteamID e as horas de jogo de cada jogo importado.
+          </li>
+          <li>
             <strong>Registros técnicos:</strong> a hospedagem registra dados como endereço IP e horário de acesso para
             segurança e funcionamento.
           </li>
@@ -72,6 +75,10 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>IGDB / Twitch:</strong> recebe apenas os termos de busca de jogos, sem dados pessoais.
+          </li>
+          <li>
+            <strong>Valve (Steam):</strong> recebe o SteamID que você informar, só quando você importa ou sincroniza
+            seus jogos.
           </li>
         </ul>
         <p>
