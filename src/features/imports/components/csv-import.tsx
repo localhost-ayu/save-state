@@ -32,7 +32,17 @@ function describe(game: MatchCandidate) {
   return [game.title, game.releaseDate?.slice(0, 4), game.platforms.slice(0, 3).join(", ")].filter(Boolean).join(" · ");
 }
 
-function MatchInfo({ row, pick, onChoose }: { row: PreviewRow; pick: RowPick; onChoose: (choice: string) => void }) {
+function MatchInfo({
+  row,
+  pick,
+  igdbAvailable,
+  onChoose,
+}: {
+  row: PreviewRow;
+  pick: RowPick;
+  igdbAvailable: boolean;
+  onChoose: (choice: string) => void;
+}) {
   const title = row.row?.title ?? "";
   if (row.match.kind === "matched") {
     const game = row.match.game;
@@ -45,7 +55,13 @@ function MatchInfo({ row, pick, onChoose }: { row: PreviewRow; pick: RowPick; on
       </p>
     );
   }
-  if (row.match.kind === "none") return <p className="text-xs text-muted">Sem par no IGDB, entra como manual</p>;
+  if (row.match.kind === "none") {
+    return (
+      <p className="text-xs text-muted">
+        {igdbAvailable ? "Não achamos no IGDB, entra como cadastro manual" : "Entra como cadastro manual"}
+      </p>
+    );
+  }
   return (
     <select
       value={pick.choice}
@@ -71,10 +87,12 @@ function MatchInfo({ row, pick, onChoose }: { row: PreviewRow; pick: RowPick; on
 function RowItem({
   row,
   pick,
+  igdbAvailable,
   onChange,
 }: {
   row: PreviewRow;
   pick: RowPick;
+  igdbAvailable: boolean;
   onChange: (next: Partial<RowPick>) => void;
 }) {
   if (!row.row) {
@@ -116,7 +134,7 @@ function RowItem({
       )}
       {!row.duplicate && (
         <div className="min-w-0 sm:w-80 sm:shrink-0">
-          <MatchInfo row={row} pick={pick} onChoose={(choice) => onChange({ choice })} />
+          <MatchInfo row={row} pick={pick} igdbAvailable={igdbAvailable} onChoose={(choice) => onChange({ choice })} />
         </div>
       )}
     </li>
@@ -212,7 +230,11 @@ export function CsvImport() {
             {chosen.length} de {preview.rows.length} {preview.rows.length === 1 ? "linha" : "linhas"} para importar
             {invalid > 0 && ` · ${invalid} com erro`}
           </p>
-          {!preview.igdbAvailable && <p className="text-sm">IGDB indisponível agora: os jogos entram como manuais.</p>}
+          {!preview.igdbAvailable && (
+            <p className="text-sm">
+              IGDB indisponível agora: os jogos entram como cadastro manual, sem capa e sem dados do catálogo.
+            </p>
+          )}
           <fieldset disabled={pending} className="min-w-0">
             <legend className="sr-only">Linhas do arquivo</legend>
             <ul className="flex flex-col gap-2">
@@ -220,6 +242,7 @@ export function CsvImport() {
                 <RowItem
                   key={row.rowNumber}
                   row={row}
+                  igdbAvailable={preview.igdbAvailable}
                   pick={picks[row.rowNumber]}
                   onChange={(next) =>
                     setPicks((current) => ({ ...current, [row.rowNumber]: { ...current[row.rowNumber], ...next } }))
