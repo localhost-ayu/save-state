@@ -5,6 +5,7 @@ const serverSchema = z.object({
   SUPABASE_SECRET_KEY: z.string().min(1),
   IGDB_CLIENT_ID: z.string().optional(),
   IGDB_CLIENT_SECRET: z.string().optional(),
+  STEAM_WEB_API_KEY: z.string().optional(),
   RA_API_KEY: z.string().optional(),
 });
 
@@ -23,6 +24,12 @@ export function igdbCredentials() {
     throw new Error("IGDB não configurado: defina IGDB_CLIENT_ID e IGDB_CLIENT_SECRET");
   }
   return { clientId: IGDB_CLIENT_ID, clientSecret: IGDB_CLIENT_SECRET };
+}
+
+export function steamApiKey() {
+  const { STEAM_WEB_API_KEY } = serverEnv();
+  if (!STEAM_WEB_API_KEY) throw new Error("Steam não configurada: defina STEAM_WEB_API_KEY");
+  return STEAM_WEB_API_KEY;
 }
 
 export function retroApiKey() {

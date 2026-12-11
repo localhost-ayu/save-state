@@ -39,6 +39,9 @@ export default function PrivacyPage() {
             diário, screenshots e artes que você enviar.
           </li>
           <li>
+            <strong>Steam:</strong> se você conectar, o SteamID e as horas de jogo de cada jogo importado.
+          </li>
+          <li>
             <strong>RetroAchievements:</strong> se você conectar, o seu usuário RA e o progresso de conquistas dos jogos
             vinculados.
           </li>
@@ -78,6 +81,10 @@ export default function PrivacyPage() {
             <strong>IGDB / Twitch:</strong> recebe apenas os termos de busca de jogos, sem dados pessoais.
           </li>
           <li>
+            <strong>Valve (Steam):</strong> recebe o SteamID que você informar, só quando você importa ou sincroniza
+            seus jogos.
+          </li>
+          <li>
             <strong>RetroAchievements:</strong> recebe o usuário RA que você informar, só quando você sincroniza.
           </li>
         </ul>
@@ -115,9 +122,10 @@ export default function PrivacyPage() {
           <li>pedir a exclusão da conta e de todo o conteúdo;</li>
         </ul>
         <p>
-          A exclusão fica em Ajustes → Perfil → Excluir conta. Para os demais pedidos, enquanto a exportação não está
-          disponível no app, basta escrever para {email}. A resposta sai em até 15 dias. Você também pode reclamar à
-          Autoridade Nacional de Proteção de Dados (ANPD).
+          A cópia dos seus dados fica em Ajustes → Perfil → Exportar meus dados: um arquivo JSON com tudo o que você
+          registrou e um CSV da biblioteca, em formatos abertos que outros serviços conseguem ler. A exclusão fica em
+          Ajustes → Perfil → Excluir conta. Para os demais pedidos, basta escrever para {email}. A resposta sai em até
+          15 dias. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
         </p>
       </section>
 

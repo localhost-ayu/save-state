@@ -1,6 +1,22 @@
-# Save State
+<p align="center">
+  <img src=".github/icon.svg" alt="Save State" width="96" height="96" />
+</p>
 
-**English** · [Português](README.pt-BR.md)
+<h1 align="center">Save State</h1>
+
+<p align="center">
+  <a href="https://github.com/localhost-ayu/save-state/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/localhost-ayu/save-state/ci.yml?branch=main&label=CI" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue" alt="License: PolyForm Noncommercial" /></a>
+  <img src="https://img.shields.io/badge/Next.js-16.4-black?logo=nextdotjs" alt="Next.js 16.4" />
+  <img src="https://img.shields.io/badge/React-19.3-149eca?logo=react&logoColor=white" alt="React 19.3" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white" alt="TypeScript 5" />
+  <img src="https://img.shields.io/badge/Supabase-Postgres-3ecf8e?logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-4-06b6d4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Node-24-5fa04e?logo=nodedotjs&logoColor=white" alt="Node 24" />
+  <a href="https://savestate.grazzioli.dev"><img src="https://img.shields.io/badge/Live-savestate.grazzioli.dev-7fd1ff" alt="Live: savestate.grazzioli.dev" /></a>
+</p>
+
+<p align="center"><strong>English</strong> · <a href="README.pt-BR.md">Português</a></p>
 
 A personal game journal: your library, playthroughs, reviews, screenshots and a public profile that looks the way you want. Made for the phone as much as the desktop.
 
@@ -36,6 +52,13 @@ A yearly recap that opens from December 1st to January 3rd (São Paulo time). In
 - **Share image**: the last slide shows the story image (1080×1920) with Share (Web Share API, when the device can share files) and Download. It is served at `/u/<username>/wrapped/<year>/story`, for the owner or for public profiles. Public recaps also get a 1200×630 Open Graph image. Both use the owner's theme colors and font; a cover that fails to load becomes the empty floppy placeholder.
 - **Motion**: slides follow the drag, numbers roll and the month timeline plays on its own. With reduced motion turned on, slides only fade, numbers show their final value and the timeline opens on the busiest month and changes only when you tap a month.
 
+## Data export
+
+`GET /api/export?format=json|csv` downloads your own data, built on demand and never stored. Signed-out requests get a 401.
+
+- **JSON**: account email, profile, theme, library, the catalog games you use, playthroughs, reviews, journal, screenshot metadata and Wrapped picks. Images are not embedded: `media.files` lists every Storage path with a signed URL that lasts 7 days (`media.expiresAt`).
+- **CSV**: one row per library entry with title, platform, status, rating, platinum, ownership, total hours and the start and end of the latest playthrough (by finish date, then start date). Dates keep their precision (`2025`, `2025-03`, `2025-03-14`). UTF-8 with BOM so Excel opens accents correctly; text cells starting with `=`, `+`, `-`, `@`, tab or carriage return get a leading `'` so spreadsheets never run them as formulas.
+
 ## Screenshots
 
 |                                   Kanban                                    |                                     Game page                                     |
@@ -50,6 +73,39 @@ A yearly recap that opens from December 1st to January 3rd (São Paulo time). In
   <img src=".github/screenshots/mobile-profile.webp" alt="Public profile on mobile" width="260" />
 </p>
 
+## Importing from CSV
+
+Bring a library from a spreadsheet or another tracker with a CSV in this format. Importing the same file again does not create duplicates. Upload it in Settings → Import: you get a preview to pick which rows come in, and you choose the right game when the IGDB match is ambiguous.
+
+```csv
+title,platform,status,rating,platinum,ownership,started_on,finished_on,hours,review
+Hollow Knight,Switch,completed,9.5,yes,digital,2024-02-01,2024-03,42,"Hard, but fair."
+Hades,PC,playing,,,digital|subscription,10/05/2025,,12.5,
+Pokémon Red,Game Boy,backlog,,,physical,,,,
+```
+
+- **Columns**: only `title` is required; order does not matter and unknown columns are ignored. Portuguese headers work too (`titulo`, `plataforma`, `nota`, `platina`, `posse`, `data_inicio`, `data_fim`, `horas`).
+- **File**: up to 1 MB and 2000 rows, UTF-8 or the Windows encoding spreadsheets use, separated by commas, semicolons or tabs.
+- **Status**: `backlog`, `playing`, `paused`, `shelved`, `dropped`, `completed`, the Portuguese labels, or common synonyms (`finished`, `zerado`, `quero jogar`, `on hold`...). When blank, it is suggested from the dates: finish date means completed, start date means playing, otherwise backlog.
+- **Rating**: 0 to 10 in steps of 0.5 (`8,5` works). Fractions are scaled, so `4.5/5` becomes 9.
+- **Dates**: `2024-03-10`, `10/03/2024`, or just the month (`2024-03`, `03/2024`) or year (`2024`) when you do not remember the day.
+- **Hours**: `12`, `12,5`, `12h` or `12:30`. Dates and hours become a playthrough.
+- **Review**: imported reviews are private; make them public on each game's page.
+- **Platinum**: `yes`/`sim`/`x`/`1` or blank. **Ownership**: `physical`, `digital`, `borrowed`, `alternative`, `subscription` (or their Portuguese names), several separated by `|`.
+- **Duplicates**: a row is skipped when the game is already in your library, by IGDB game or, for manual entries, by title and platform (ignoring case, accents and punctuation). Repeated rows in the same file count once.
+- **From Backloggd**: files exported with the community Backloggd toolkit are recognized automatically by their header (`Game Name`, `In Backlog`...). This is not an official Backloggd export, so the format can change. `Currently Playing` becomes playing, otherwise `Played` becomes completed, otherwise `In Backlog` or `In Wishlist` becomes backlog; with no flag, the status is suggested from the dates. `Rating` 0 means no rating, `Mastered` means platinum, `Total Hours` and `Total Minutes` add up to the hours, and `ID` is the exact IGDB game, so it skips the title search. Other lists can be copied into this template.
+
+## Importing from Steam
+
+Paste your Steam profile link (`steamcommunity.com/id/<name>` or `/profiles/<id>`), the custom name, or the SteamID64, review the preview and confirm.
+
+- **Public profile**: both the profile and "Game details" must be public in Steam's privacy settings, otherwise the list comes back empty.
+- **Matching**: each game is linked to IGDB by its Steam app id; when IGDB has no link, the title search from the CSV import is used.
+- **Status**: suggested from playtime: played in the last two weeks means playing, played before means paused, never played means backlog. You can change it before confirming.
+- **Hours**: Steam playtime is stored apart from your playthroughs, so it never overwrites hours you typed.
+- **Sync again**: updates only the Steam hours of games already imported (or already in your library through IGDB) and lists new games to import.
+- **Duplicates**: the same rules as the CSV import, plus the Steam app id.
+
 ## RetroAchievements
 
 Tell Save State your RetroAchievements username and sync to bring in your progress on every game you have unlocked something in.
@@ -61,12 +117,16 @@ Tell Save State your RetroAchievements username and sync to bring in your progre
 - **Sync again**: refreshes the progress of every game, linked or not. Games already linked keep their link.
 - **Privacy**: your RetroAchievements username is visible only to you. On a public profile, the progress of linked games is public like the rest of the library.
 
-## Polishing for v1
+## Roadmap
 
-What is left before the first public release:
+Live at [savestate.grazzioli.dev](https://savestate.grazzioli.dev). Coming next:
 
-- Production deploy on Vercel with a hosted Supabase project.
-- A visual pass over every theme preset, Paper and Glass especially.
+- A yearly Wrapped with your numbers.
+- Library search and pagination, data export.
+- Import from CSV and Backloggd, Steam and RetroAchievements sync.
+- Reviews and a gallery on the public profile, a blog-style journal.
+- A new landing page, SEO and share images, branded e-mails.
+- End-to-end tests.
 
 ## Stack
 
@@ -87,9 +147,10 @@ Fill in `.env.local`:
 | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys, or the output of `npm run db:start`                          |
 | `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET`                                                    | Create an application at [dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps)            |
+| `STEAM_WEB_API_KEY`                                                                       | [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey)                               |
 | `RA_API_KEY`                                                                              | Web API key under Settings → Keys on [retroachievements.org](https://retroachievements.org/settings) |
 
-IGDB is optional: without the keys, search is turned off but manual entry still works. The RetroAchievements key is optional too: without it, the integration is hidden.
+IGDB is optional: without the keys, search is turned off but manual entry still works. The Steam and RetroAchievements keys are optional too: without them, those integrations are hidden.
 
 ### Database
 
@@ -115,12 +176,25 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000). In Supabase, add `http://localhost:3000/auth/callback` (and your production URL) under Authentication → URL Configuration → Redirect URLs.
 
+### End-to-end tests
+
+Playwright drives the real app against the local Supabase and signs in through the magic link caught by the local mail server. Each test creates its own user, and games are added manually, so IGDB keys are not needed.
+
+```bash
+npm run db:start
+npx playwright install chromium
+npm run build && npm run test:e2e
+```
+
+The app needs the local Supabase URL and keys in `.env.local`. CI runs the same suite in the `e2e` job and uploads the report and traces when it fails.
+
 ## Scripts
 
 | Script                                | What it does                                                   |
 | ------------------------------------- | -------------------------------------------------------------- |
 | `dev` / `build` / `start`             | Next.js                                                        |
 | `lint`, `typecheck`, `test`, `format` | Code quality                                                   |
+| `test:e2e`                            | Playwright end-to-end tests (needs `db:start` and a build)     |
 | `check`                               | Lint, typecheck and tests                                      |
 | `db:start` / `db:stop` / `db:reset`   | Local Supabase                                                 |
 | `db:migration <name>`                 | New migration                                                  |

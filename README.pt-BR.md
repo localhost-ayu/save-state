@@ -1,6 +1,22 @@
-# Save State
+<p align="center">
+  <img src=".github/icon.svg" alt="Save State" width="96" height="96" />
+</p>
 
-[English](README.md) · **Português**
+<h1 align="center">Save State</h1>
+
+<p align="center">
+  <a href="https://github.com/localhost-ayu/save-state/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/localhost-ayu/save-state/ci.yml?branch=main&label=CI" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue" alt="License: PolyForm Noncommercial" /></a>
+  <img src="https://img.shields.io/badge/Next.js-16.4-black?logo=nextdotjs" alt="Next.js 16.4" />
+  <img src="https://img.shields.io/badge/React-19.3-149eca?logo=react&logoColor=white" alt="React 19.3" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white" alt="TypeScript 5" />
+  <img src="https://img.shields.io/badge/Supabase-Postgres-3ecf8e?logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-4-06b6d4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Node-24-5fa04e?logo=nodedotjs&logoColor=white" alt="Node 24" />
+  <a href="https://savestate.grazzioli.dev"><img src="https://img.shields.io/badge/Live-savestate.grazzioli.dev-7fd1ff" alt="Live: savestate.grazzioli.dev" /></a>
+</p>
+
+<p align="center"><a href="README.md">English</a> · <strong>Português</strong></p>
 
 Um diário pessoal de jogos: sua biblioteca, jornadas, reviews, screenshots e um perfil público com a sua cara. Feito para o celular tanto quanto para o computador.
 
@@ -35,6 +51,13 @@ Um resumo do ano que abre de 1º de dezembro a 3 de janeiro (horário de São Pa
 - **Imagem para compartilhar**: o último slide mostra a imagem de story (1080×1920) com Compartilhar (Web Share API, quando o aparelho compartilha arquivos) e Baixar. Ela fica em `/u/<username>/wrapped/<ano>/story`, para a dona ou para perfis públicos. A retrospectiva pública também ganha uma imagem Open Graph de 1200×630. As duas usam as cores e a fonte do tema; capa que não carrega vira o disquete vazio.
 - **Movimento**: os slides acompanham o arraste, os números rolam e a linha do tempo dos meses anda sozinha. Com movimento reduzido ligado, os slides só aparecem com fade, os números já mostram o valor final e a linha do tempo abre no mês com mais horas e só muda quando você toca num mês.
 
+## Exportar dados
+
+`GET /api/export?format=json|csv` baixa os seus dados, gerados na hora e nunca guardados. Sem login, a resposta é 401. No app, fica em Ajustes → Perfil.
+
+- **JSON**: e-mail da conta, perfil, tema, biblioteca, os jogos do catálogo que você usa, jornadas, reviews, diário, metadados das screenshots e as escolhas da Retrospectiva. As imagens não vão no arquivo: `media.files` lista cada caminho do Storage com uma URL assinada que vale 7 dias (`media.expiresAt`).
+- **CSV**: uma linha por jogo da biblioteca com título, plataforma, status, nota, platina, posse, horas totais e início e fim da jornada mais recente (pela data de fim, depois pela de início). As datas mantêm a precisão (`2025`, `2025-03`, `2025-03-14`). UTF-8 com BOM para o Excel abrir os acentos certos; células de texto que começam com `=`, `+`, `-`, `@`, tab ou retorno de carro ganham um `'` na frente, para a planilha nunca rodá-las como fórmula.
+
 ## Prints
 
 |                                  Kanban                                  |                                    Página do jogo                                     |
@@ -49,6 +72,39 @@ Um resumo do ano que abre de 1º de dezembro a 3 de janeiro (horário de São Pa
   <img src=".github/screenshots/mobile-profile.webp" alt="Perfil público no celular" width="260" />
 </p>
 
+## Importar de CSV
+
+Traga a biblioteca de uma planilha ou de outro site com um CSV neste formato. Importar o mesmo arquivo de novo não duplica nada. Envie em Ajustes → Importar: aparece uma prévia para escolher quais linhas entram, e você escolhe o jogo certo quando o casamento com o IGDB é ambíguo.
+
+```csv
+titulo;plataforma;status;nota;platina;posse;data_inicio;data_fim;horas;review
+Hollow Knight;Switch;Finalizado;9,5;sim;digital;01/02/2024;03/2024;42;"Difícil, mas justo."
+Hades;PC;Jogando;;;digital|assinatura;10/05/2025;;12,5;
+Pokémon Red;Game Boy;Backlog;;;mídia física;;;;
+```
+
+- **Colunas**: só `titulo` é obrigatória; a ordem não importa e colunas desconhecidas são ignoradas. Os nomes em inglês também valem (`title`, `platform`, `rating`, `platinum`, `ownership`, `started_on`, `finished_on`, `hours`).
+- **Arquivo**: até 1 MB e 2000 linhas, em UTF-8 ou na codificação do Excel no Windows, separado por vírgula, ponto e vírgula ou tab.
+- **Status**: `backlog`, `playing`, `paused`, `shelved`, `dropped`, `completed`, os nomes em português ou sinônimos comuns (`zerado`, `concluído`, `quero jogar`, `finished`...). Em branco, ele é sugerido pelas datas: com data de fim vira Finalizado, só com início vira Jogando, sem datas vira Backlog.
+- **Nota**: de 0 a 10, de 0,5 em 0,5 (`8,5` funciona). Frações são convertidas, então `4.5/5` vira 9.
+- **Datas**: `10/03/2024`, `2024-03-10`, ou só o mês (`03/2024`, `2024-03`) ou o ano (`2024`) quando você não lembra o dia.
+- **Horas**: `12`, `12,5`, `12h` ou `12:30`. Datas e horas viram uma jornada.
+- **Review**: reviews importadas entram como privadas; deixe públicas na página de cada jogo.
+- **Platina**: `sim`/`yes`/`x`/`1` ou em branco. **Posse**: `mídia física`, `digital`, `emprestado`, `métodos alternativos`, `assinatura` (ou os nomes em inglês), vários separados por `|`.
+- **Duplicados**: a linha é ignorada quando o jogo já está na biblioteca, pelo jogo do IGDB ou, nos manuais, por título e plataforma (sem diferenciar maiúsculas, acentos e pontuação). Linhas repetidas no mesmo arquivo contam uma vez.
+- **Vindo do Backloggd**: arquivos exportados com o toolkit da comunidade para o Backloggd são reconhecidos automaticamente pelo cabeçalho (`Game Name`, `In Backlog`...). Não é uma exportação oficial do Backloggd, então o formato pode mudar. `Currently Playing` vira Jogando; senão, `Played` vira Finalizado; senão, `In Backlog` ou `In Wishlist` vira Backlog; sem nenhuma marcação, o status é sugerido pelas datas. `Rating` 0 é sem nota, `Mastered` é platina, `Total Hours` e `Total Minutes` somam as horas, e o `ID` é o jogo exato do IGDB, sem busca por título. Outras listas podem ser copiadas para este modelo.
+
+## Importar da Steam
+
+Cole o link do seu perfil da Steam (`steamcommunity.com/id/<nome>` ou `/profiles/<id>`), o nome personalizado ou o SteamID64, revise a prévia e confirme.
+
+- **Perfil público**: o perfil e os "Detalhes de jogos" precisam estar públicos nas configurações de privacidade da Steam; senão, a lista volta vazia.
+- **Casamento**: cada jogo é ligado ao IGDB pelo app id da Steam; quando o IGDB não tem esse vínculo, entra a busca por título da importação de CSV.
+- **Status**: sugerido pelo tempo de jogo: jogado nas últimas duas semanas vira Jogando, jogado antes vira Pausado, nunca jogado vira Backlog. Dá para trocar antes de confirmar.
+- **Horas**: o tempo da Steam fica separado das suas jornadas, então nunca sobrescreve as horas que você digitou.
+- **Sincronizar de novo**: atualiza só as horas da Steam dos jogos já importados (ou que já estão na biblioteca pelo IGDB) e lista os jogos novos para importar.
+- **Duplicados**: as mesmas regras da importação de CSV, mais o app id da Steam.
+
 ## RetroAchievements
 
 Informe seu usuário do RetroAchievements e sincronize para trazer o progresso de todo jogo em que você desbloqueou alguma coisa.
@@ -60,12 +116,16 @@ Informe seu usuário do RetroAchievements e sincronize para trazer o progresso d
 - **Sincronizar de novo**: atualiza o progresso de todos os jogos, ligados ou não. Os jogos já ligados continuam ligados.
 - **Privacidade**: seu usuário do RetroAchievements fica visível só para você. Num perfil público, o progresso dos jogos ligados é público como o resto da biblioteca.
 
-## Refinos para a v1
+## Próximos passos
 
-O que falta antes da primeira versão pública:
+No ar em [savestate.grazzioli.dev](https://savestate.grazzioli.dev). O que vem por aí:
 
-- Deploy de produção na Vercel com um projeto Supabase hospedado.
-- Revisão visual de todos os temas prontos, Papel e Vidro principalmente.
+- Uma retrospectiva anual (Wrapped) com os seus números.
+- Busca e paginação na biblioteca, exportação de dados.
+- Importação de CSV e do Backloggd, sincronização com Steam e RetroAchievements.
+- Reviews e galeria no perfil público, um caderno no estilo blog.
+- Nova landing page, SEO e imagens de compartilhamento, e-mails com a identidade do app.
+- Testes end-to-end.
 
 ## Stack
 
@@ -86,9 +146,10 @@ Preencha o `.env.local`:
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys, ou a saída de `npm run db:start`                          |
 | `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET`                                                    | Crie uma aplicação em [dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps)            |
+| `STEAM_WEB_API_KEY`                                                                       | [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey)                            |
 | `RA_API_KEY`                                                                              | Web API key em Settings → Keys no [retroachievements.org](https://retroachievements.org/settings) |
 
-O IGDB é opcional: sem as chaves, a busca fica desligada, mas o cadastro manual funciona. A chave do RetroAchievements também é opcional: sem ela, a integração fica escondida.
+O IGDB é opcional: sem as chaves, a busca fica desligada, mas o cadastro manual funciona. As chaves da Steam e do RetroAchievements também são opcionais: sem elas, essas integrações ficam escondidas.
 
 ### Banco
 
@@ -114,18 +175,31 @@ npm run dev
 
 Abra [localhost:3000](http://localhost:3000). No Supabase, adicione `http://localhost:3000/auth/callback` (e a URL de produção) em Authentication → URL Configuration → Redirect URLs.
 
+### Testes end-to-end
+
+O Playwright usa o app de verdade com o Supabase local e entra pelo link mágico capturado no servidor de e-mail local. Cada teste cria o próprio usuário e cadastra jogos manualmente, então as chaves da IGDB não são necessárias.
+
+```bash
+npm run db:start
+npx playwright install chromium
+npm run build && npm run test:e2e
+```
+
+O app precisa da URL e das chaves do Supabase local no `.env.local`. O CI roda a mesma suíte no job `e2e` e publica o relatório e os traces quando falha.
+
 ## Scripts
 
-| Script                                | O que faz                                                   |
-| ------------------------------------- | ----------------------------------------------------------- |
-| `dev` / `build` / `start`             | Next.js                                                     |
-| `lint`, `typecheck`, `test`, `format` | Qualidade de código                                         |
-| `check`                               | Lint, typecheck e testes                                    |
-| `db:start` / `db:stop` / `db:reset`   | Supabase local                                              |
-| `db:migration <nome>`                 | Nova migration                                              |
-| `db:push`                             | Aplica as migrations no projeto vinculado                   |
-| `db:types`                            | Gera os tipos do banco em `src/types/database.generated.ts` |
-| `docker:up` / `docker:down`           | Sobe ou derruba o container do app                          |
+| Script                                | O que faz                                                        |
+| ------------------------------------- | ---------------------------------------------------------------- |
+| `dev` / `build` / `start`             | Next.js                                                          |
+| `lint`, `typecheck`, `test`, `format` | Qualidade de código                                              |
+| `test:e2e`                            | Testes end-to-end com Playwright (precisa de `db:start` e build) |
+| `check`                               | Lint, typecheck e testes                                         |
+| `db:start` / `db:stop` / `db:reset`   | Supabase local                                                   |
+| `db:migration <nome>`                 | Nova migration                                                   |
+| `db:push`                             | Aplica as migrations no projeto vinculado                        |
+| `db:types`                            | Gera os tipos do banco em `src/types/database.generated.ts`      |
+| `docker:up` / `docker:down`           | Sobe ou derruba o container do app                               |
 
 ## Deploy
 
