@@ -50,6 +50,7 @@ Um resumo do ano que abre de 1º de dezembro a 3 de janeiro (horário de São Pa
 - A versão pública só existe para perfis públicos e nunca mostra reviews ou registros do diário privados.
 - **Imagem para compartilhar**: o último slide mostra a imagem de story (1080×1920) com Compartilhar (Web Share API, quando o aparelho compartilha arquivos) e Baixar. Ela fica em `/u/<username>/wrapped/<ano>/story`, para a dona ou para perfis públicos. A retrospectiva pública também ganha uma imagem Open Graph de 1200×630. As duas usam as cores e a fonte do tema; capa que não carrega vira o disquete vazio.
 - **Movimento**: os slides acompanham o arraste, os números rolam e a linha do tempo dos meses anda sozinha. Com movimento reduzido ligado, os slides só aparecem com fade, os números já mostram o valor final e a linha do tempo abre no mês com mais horas e só muda quando você toca num mês.
+- **Ajustes de movimento** (Ajustes › Movimento): níveis Desligado, Sutil, Padrão e Divertido, intensidade, velocidade, liga/desliga por efeito e a mola (rigidez, amortecimento, massa), salvos no navegador. Enquanto você não escolhe, vale o movimento reduzido do sistema.
 
 ## Exportar dados
 

@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { TouchActive } from "@/components/touch-active";
 import { ThemeStyle } from "@/features/appearance/components/theme-style";
 import { DEFAULT_THEME } from "@/features/appearance/theme";
+import { MOTION_BOOT_SCRIPT } from "@/features/motion/motion.config";
 import { publicEnv } from "@/lib/env";
 import "./globals.css";
 
@@ -30,7 +31,10 @@ const fontVariables = [grotesk, mono, bricolage, serif, inter].map((font) => fon
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${fontVariables} h-full antialiased`}>
+    <html lang="pt-BR" className={`${fontVariables} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col font-sans">
         <ThemeStyle theme={DEFAULT_THEME} />
         <TouchActive />

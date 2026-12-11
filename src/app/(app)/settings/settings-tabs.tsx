@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 const TABS = [
   { href: "/settings/profile", label: "Perfil" },
   { href: "/settings/appearance", label: "Aparência" },
+  { href: "/settings/motion", label: "Movimento" },
   { href: "/settings/import", label: "Importar" },
   { href: "/settings/retroachievements", label: "Retro" },
 ] as const;
