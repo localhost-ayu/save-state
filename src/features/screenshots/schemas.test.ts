@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAX_BATCH_SIZE } from "./lib";
-import { galleryFiltersSchema, updateScreenshotsSchema } from "./schemas";
+import { galleryFiltersSchema, parseGalleryFilters, updateScreenshotsSchema } from "./schemas";
 
 const id = "0b6f1c1e-6a52-4d8b-9a55-3f1f2f9a7c10";
 
@@ -38,5 +38,16 @@ describe("galleryFiltersSchema", () => {
 
   it.each([{ year: "abc" }, { year: "26" }, { entryId: "1" }])("rejects %j", (input) => {
     expect(galleryFiltersSchema.safeParse(input).success).toBe(false);
+  });
+});
+
+describe("parseGalleryFilters", () => {
+  it("ignores the empty values a filter form submits", () => {
+    expect(parseGalleryFilters({ game: "", year: "2026" })).toEqual({ year: 2026 });
+    expect(parseGalleryFilters({ game: id, year: "" })).toEqual({ entryId: id });
+  });
+
+  it("drops invalid filters", () => {
+    expect(parseGalleryFilters({ game: "1", year: ["2025", "2026"] })).toEqual({});
   });
 });

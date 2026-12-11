@@ -38,6 +38,13 @@ export const galleryFiltersSchema = z.object({
   year: z.coerce.number().int().min(2000).max(2100).optional(),
 });
 
+type SearchParam = string | string[] | undefined;
+
+export function parseGalleryFilters(params: { game?: SearchParam; year?: SearchParam }): GalleryFilters {
+  const parsed = galleryFiltersSchema.safeParse({ entryId: params.game || undefined, year: params.year || undefined });
+  return parsed.success ? parsed.data : {};
+}
+
 export const galleryPageSchema = galleryFiltersSchema.extend({ cursor: galleryCursorSchema.optional() });
 export const publicGalleryPageSchema = galleryPageSchema.extend({ userId: z.uuid() });
 
