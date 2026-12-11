@@ -129,18 +129,31 @@ npm run dev
 
 Abra [localhost:3000](http://localhost:3000). No Supabase, adicione `http://localhost:3000/auth/callback` (e a URL de produção) em Authentication → URL Configuration → Redirect URLs.
 
+### Testes end-to-end
+
+O Playwright usa o app de verdade com o Supabase local e entra pelo link mágico capturado no servidor de e-mail local. Cada teste cria o próprio usuário e cadastra jogos manualmente, então as chaves da IGDB não são necessárias.
+
+```bash
+npm run db:start
+npx playwright install chromium
+npm run build && npm run test:e2e
+```
+
+O app precisa da URL e das chaves do Supabase local no `.env.local`. O CI roda a mesma suíte no job `e2e` e publica o relatório e os traces quando falha.
+
 ## Scripts
 
-| Script                                | O que faz                                                   |
-| ------------------------------------- | ----------------------------------------------------------- |
-| `dev` / `build` / `start`             | Next.js                                                     |
-| `lint`, `typecheck`, `test`, `format` | Qualidade de código                                         |
-| `check`                               | Lint, typecheck e testes                                    |
-| `db:start` / `db:stop` / `db:reset`   | Supabase local                                              |
-| `db:migration <nome>`                 | Nova migration                                              |
-| `db:push`                             | Aplica as migrations no projeto vinculado                   |
-| `db:types`                            | Gera os tipos do banco em `src/types/database.generated.ts` |
-| `docker:up` / `docker:down`           | Sobe ou derruba o container do app                          |
+| Script                                | O que faz                                                        |
+| ------------------------------------- | ---------------------------------------------------------------- |
+| `dev` / `build` / `start`             | Next.js                                                          |
+| `lint`, `typecheck`, `test`, `format` | Qualidade de código                                              |
+| `test:e2e`                            | Testes end-to-end com Playwright (precisa de `db:start` e build) |
+| `check`                               | Lint, typecheck e testes                                         |
+| `db:start` / `db:stop` / `db:reset`   | Supabase local                                                   |
+| `db:migration <nome>`                 | Nova migration                                                   |
+| `db:push`                             | Aplica as migrations no projeto vinculado                        |
+| `db:types`                            | Gera os tipos do banco em `src/types/database.generated.ts`      |
+| `docker:up` / `docker:down`           | Sobe ou derruba o container do app                               |
 
 ## Deploy
 

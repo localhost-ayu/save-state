@@ -130,12 +130,25 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000). In Supabase, add `http://localhost:3000/auth/callback` (and your production URL) under Authentication → URL Configuration → Redirect URLs.
 
+### End-to-end tests
+
+Playwright drives the real app against the local Supabase and signs in through the magic link caught by the local mail server. Each test creates its own user, and games are added manually, so IGDB keys are not needed.
+
+```bash
+npm run db:start
+npx playwright install chromium
+npm run build && npm run test:e2e
+```
+
+The app needs the local Supabase URL and keys in `.env.local`. CI runs the same suite in the `e2e` job and uploads the report and traces when it fails.
+
 ## Scripts
 
 | Script                                | What it does                                                   |
 | ------------------------------------- | -------------------------------------------------------------- |
 | `dev` / `build` / `start`             | Next.js                                                        |
 | `lint`, `typecheck`, `test`, `format` | Code quality                                                   |
+| `test:e2e`                            | Playwright end-to-end tests (needs `db:start` and a build)     |
 | `check`                               | Lint, typecheck and tests                                      |
 | `db:start` / `db:stop` / `db:reset`   | Local Supabase                                                 |
 | `db:migration <name>`                 | New migration                                                  |
