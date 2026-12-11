@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(publicEnv.NEXT_PUBLIC_SITE_URL),
   title: { default: "Save State", template: "%s · Save State" },
   description: "Diário pessoal de jogos: biblioteca, progresso, troféus e memórias.",
+  openGraph: { siteName: "Save State", locale: "pt_BR", type: "website" },
+  twitter: { card: "summary_large_image" },
   appleWebApp: { capable: true, title: "Save State", statusBarStyle: "black-translucent" },
 };
 
